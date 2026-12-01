@@ -1,0 +1,55 @@
+{
+ "hoja_doble": [
+  {
+   "que": "puerta al vest\u00edbulo (hueco de puerta doble con una sola hoja de UC)",
+   "min": [
+    -5.3,
+    -0.1,
+    5.0
+   ],
+   "max": [
+    -4.85,
+    2.4,
+    6.2
+   ],
+   "mat": "door01(?![ab_])(?!_p)|handle01",
+   "eje": "z",
+   "hueco": [
+    4.46,
+    5.9
+   ]
+  }
+ ],
+ "espejar_hojas": [
+  {
+   "que": "puerta doble met\u00e1lica (r205): tiradores junto a la otra hoja",
+   "min": [
+    4.1,
+    -0.1,
+    -0.6
+   ],
+   "max": [
+    4.55,
+    2.6,
+    1.7
+   ],
+   "mat": "door03b|totte",
+   "hoja": "door03b",
+   "eje": "z"
+  }
+ ],
+ "modelos": [
+  {
+   "obj": "/home/claude/re1gc/modelos/respaldos_r204/r1.obj",
+   "x": 0.0,
+   "y0": 0.0,
+   "z": 0.0,
+   "giro": 0.0,
+   "escala": 1.0,
+   "texturas": {
+    "cas_negro": "cas_negro.png",
+    "r108_floow00": "r108_floow00.png"
+   }
+  }
+ ]
+}

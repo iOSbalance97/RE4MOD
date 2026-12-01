@@ -1,0 +1,6 @@
+[
+ {"que": "silla oeste de la mesa redonda", "uc": "r106", "mat": "r106_chair", "pos": [-11.35, 4.0, -3.75], "giro": 90},
+ {"que": "silla este de la mesa redonda", "uc": "r106", "mat": "r106_chair", "pos": [-9.85, 4.0, -3.75], "giro": 270},
+ {"que": "banco de la galería", "uc": "r111", "mat": "benchi", "caja": [-10.5, -0.1, 15.5, -8.0, 1.2, 18.0], "pos": [5.4, 3.0, 2.82], "giro": 225, "escala": 0.85},
+ {"que": "jarrón de la mesa redonda", "uc": "r104", "mat": "r104_jar", "pos": [-10.6, 4.76, -3.75], "escala": 0.9}
+]

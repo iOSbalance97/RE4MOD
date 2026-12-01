@@ -46,7 +46,7 @@ O = O[_t0.min(1) > float(os.environ.get('HOLGURA', 0.25))]
 # direcciones: esfera de Fibonacci
 K = int(os.environ.get('NDIR', 6000)); i = np.arange(K) + 0.5; phi = np.arccos(1 - 2 * i / K); th = np.pi * (1 + 5 ** 0.5) * i
 D = np.stack([np.cos(th) * np.sin(phi), np.cos(phi), np.sin(th) * np.sin(phi)], 1).astype(np.float32)
-D = D[D[:, 1] < 0.85]          # mirando casi al techo no hace falta
+D = D[D[:, 1] < float(os.environ.get('DYMAX', 0.85))]          # mirando casi al techo no hace falta
 P.astype(np.float32).tofile('/tmp/_aud_tris.bin'); O.tofile('/tmp/_aud_o.bin'); D.tofile('/tmp/_aud_d.bin')
 subprocess.run([f'{AQ}/rayos', '/tmp/_aud_tris.bin', '/tmp/_aud_o.bin', '/tmp/_aud_d.bin', '/tmp/_aud_out.bin'], check=True)
 R = np.fromfile('/tmp/_aud_out.bin', np.uint8).reshape(len(O), len(D))

@@ -148,6 +148,39 @@ if os.path.exists(_cfg):
         Vp, Tp, Fp = _ex.torneado((col['x'], y0, col['z']), col['y1'] - y0, _ex.PERFIL_COLUMNA, escala_r=col['r'], lados=14, uv_vueltas=1, uv_alto=1.5)
         _anade(Vp, Tp, Fp, mm)
     print(f"columnas añadidas: {len(cfg.get('columnas', []))}")
+    for es_ in cfg.get('espejar_hojas', []):          # puertas dobles con las hojas cambiadas de lado (pomos junto a las bisagras): cada hoja se refleja sobre su centro
+        lo = np.array(es_['min']); hi = np.array(es_['max']); ax_ = {'x': 0, 'z': 2}[es_.get('eje', 'z')]
+        cen_ = V[F[:, :3]].mean(1); caja_ = np.all((cen_ >= lo) & (cen_ <= hi), 1)
+        es_m = caja_ & np.array([bool(_re2.search(es_['mat'], str(mats.get(m_) or m_), _re2.I)) for m_ in FM])
+        es_h = caja_ & np.array([bool(_re2.search(es_['hoja'], str(mats.get(m_) or m_), _re2.I)) for m_ in FM])
+        Ph_ = V[F[es_h, :3]].reshape(-1, 3)[:, ax_]; mid_ = (Ph_.min() + Ph_.max()) / 2
+        for lado_ in (-1, 1):
+            hl_ = es_h & (np.sign(cen_[:, ax_] - mid_) == lado_); Pl_ = V[F[hl_, :3]].reshape(-1, 3)[:, ax_]
+            a0_, a1_ = Pl_.min(), Pl_.max(); c_ = (a0_ + a1_) / 2
+            sl_ = es_m & (np.sign(cen_[:, ax_] - mid_) == lado_) & (cen_[:, ax_] > a0_ - 0.1) & (cen_[:, ax_] < a1_ + 0.1)
+            ii_ = np.nonzero(sl_)[0]; vi_ = np.unique(F[ii_, :3]); nv_ = len(V)
+            Vn_ = V[vi_].copy(); Vn_[:, ax_] = 2 * c_ - Vn_[:, ax_]
+            mapa_ = np.full(nv_, -1); mapa_[vi_] = nv_ + np.arange(len(vi_)); V = np.vstack([V, Vn_])
+            for k_ in range(len(_ext_f)): _ext_f[k_] = [_ext_f[k_][0] + len(vi_), _ext_f[k_][1] + len(vi_), _ext_f[k_][2] + len(vi_)] + list(_ext_f[k_][3:])          # lo ya añadido va detrás de V
+            F = F.copy(); F[ii_, :3] = mapa_[F[ii_, :3]]
+            F[ii_] = F[ii_][:, [0, 2, 1, 3, 5, 4]]          # reflejar invierte el giro de las caras
+            print(f"  hoja reflejada {es_.get('que', '')} ({lado_:+d}): {len(ii_)} triángulos sobre {c_:.3f}")
+    for hd_ in cfg.get('hoja_doble', []):          # una sola hoja en un hueco de puerta doble: se encaja en una mitad (pomo al centro) y su reflejo en la otra
+        lo = np.array(hd_['min']); hi = np.array(hd_['max']); ax_ = {'x': 0, 'z': 2}[hd_.get('eje', 'z')]
+        cen_ = V[F[:, :3]].mean(1)
+        sl_ = np.all((cen_ >= lo) & (cen_ <= hi), 1) & np.array([bool(_re2.search(hd_['mat'], str(mats.get(m_) or m_), _re2.I)) for m_ in FM])
+        ii_ = np.nonzero(sl_)[0]; vi_ = np.unique(F[ii_, :3]); a0_, a1_ = hd_['hueco']; mid_ = (a0_ + a1_) / 2
+        b0_ = V[vi_, ax_].min(); b1_ = V[vi_, ax_].max()
+        if hd_.get('pomo_en_b0'): b0_, b1_ = b1_, b0_          # el pomo está en el borde b0: se toma al revés
+        V = V.copy(); orig_ = V[vi_].copy()
+        V[vi_, ax_] = mid_ + (b1_ - orig_[:, ax_]) * (a1_ - mid_) / (b1_ - b0_)          # hoja A: reflejada, pomo al centro
+        F = F.copy(); F[ii_] = F[ii_][:, [0, 2, 1, 3, 5, 4]]
+        Vn_ = orig_.copy(); Vn_[:, ax_] = mid_ - (b1_ - orig_[:, ax_]) * (mid_ - a0_) / (b1_ - b0_)          # hoja B
+        nv_ = len(V); mapa_ = np.full(nv_, -1); mapa_[vi_] = nv_ + np.arange(len(vi_)); V = np.vstack([V, Vn_])
+        for k_ in range(len(_ext_f)): _ext_f[k_] = [_ext_f[k_][0] + len(vi_), _ext_f[k_][1] + len(vi_), _ext_f[k_][2] + len(vi_)] + list(_ext_f[k_][3:])
+        Fb_ = F[sl_].copy(); Fb_[:, [0, 2, 1, 3, 5, 4]] = Fb_; Fb_[:, :3] = mapa_[Fb_[:, :3]]          # (deshace el giro de la A)
+        F = np.vstack([F, Fb_]); FM = np.concatenate([FM, FM[sl_]])
+        print(f"  puerta doble {hd_.get('que', '')}: hoja de {b0_:.2f}..{b1_:.2f} -> {a0_:.2f}..{a1_:.2f} ({len(ii_)} triángulos x2)")
     for mv_ in cfg.get('mover', []):          # trasladar una pieza (p. ej. separar 1-2 cm una alfombra del suelo)
         cen_ = V[F[:, :3]].mean(1); lo = np.array(mv_['min']); hi = np.array(mv_['max'])
         sel_ = np.all((cen_ >= lo) & (cen_ <= hi), 1) & np.array([bool(_re2.search(mv_['mat'], str(mats.get(m_) or m_), _re2.I)) for m_ in FM])

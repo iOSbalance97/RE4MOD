@@ -142,6 +142,7 @@ def door_rec(no, area, dest, pos, ang):
     rr[0x6C], rr[0x6D], rr[0x6E], rr[0x6F] = dest[0], dest[1], 0, 0
     return bytes(rr)
 AEVS = {}; informe_p = []
+AJ_LLEGADA = json.load(open(f'{R1}/work/llegadas_ajuste.json')) if os.path.exists(f'{R1}/work/llegadas_ajuste.json') else {}
 for a in sorted(HUECO):
     for d in enlaces(a):
         b = d['dst']
@@ -166,6 +167,8 @@ for a in sorted(HUECO):
                         if abs(hh[k_] - y) < 1500: mejor = (xx, float(hh[k_]), zz); break
                 if mejor: break
             if mejor: print(f'  llegada {a}->{b} movida a suelo: {np.round(mejor)}'); x, y, z = mejor
+        _f = AJ_LLEGADA.get(f'{a}->{b}')          # adelantar la llegada hacia dentro (la cámara quedaba detrás de la puerta)
+        if _f: x, z = x + _f * np.sin(ang), z + _f * np.cos(ang); print(f'  llegada {a}->{b} adelantada {_f} mm')
         q_ = tp(b, (x, y, z))
         AEVS.setdefault(a, []).append((area_de(d['quad'], piso, a), HUECO[b], (float(q_[0]), float(q_[1]), float(q_[2])), float(tang(b, ang)), f'{a} -> {b}'))
         informe_p.append((a, b))

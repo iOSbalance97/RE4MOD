@@ -50,8 +50,9 @@ if os.environ.get('SIN_TECHOS_COL'):          # superficies de colisión que hac
 E = 1.4
 # ---------------- suelos y techos
 for t3 in T[plano]:
-    if t3[:, 1].mean() > float(os.environ.get('SUELO_MAX', 99)): continue
+    if t3[:, 1].mean() > float(os.environ.get('SUELO_MAX', 99)) or t3[:, 1].mean() < float(os.environ.get('SUELO_MIN', -99)): continue
     tri(TEX['suelo'], t3, t3[:, [0, 2]] / E)
+    if os.environ.get('SIN_TECHO'): continue          # exterior: cielo abierto
     q = t3.copy(); q[:, 1] = [techo_y(p[0], p[2], p[1]) for p in t3]; tri(TEX['techo'], q, q[:, [0, 2]] / 1.0)
 # ---------------- paredes por bandas: zócalo, listel, papel y cornisa
 BANDAS = [(0.0, 0.95, 'zocalo', 0.95), (0.95, 1.03, 'listel', 0.5), (1.03, ALTO - 0.16, 'papel', float(os.environ.get('PAPEL_ESC', 0.9))), (ALTO - 0.16, ALTO + 0.4, 'listel', 0.5)]
@@ -70,7 +71,11 @@ for i_ in range(len(_TP)):
 _GR = {}
 for i_ in range(len(_TP)): _GR.setdefault(_raiz(i_), []).append(i_)
 _MUROS = [(np.concatenate([_TP[k] for k in l_]), _NP[g_], [(_TP[k][a_], _TP[k][b_]) for k in l_ for a_, b_ in ((0, 1), (1, 2), (2, 0))]) for g_, l_ in _GR.items()]
+_EXP = [[float(v) for v in c_.split(',')] for c_ in os.environ.get('EXCLUIR_PAREDES', '').split(';') if c_]          # muebles que la colisión da como muro: no llevan papel
 for t3, nn, _EDG in _MUROS:
+    _cm = t3.mean(0)
+    if any(b_[0] <= _cm[0] <= b_[1] and b_[2] <= _cm[2] <= b_[3] for b_ in _EXP): continue
+    if t3[:, 1].max() - t3[:, 1].min() < float(os.environ.get('PARED_MIN_ALTO', 0)): continue          # barandillas (muros bajos de colisión): van aparte
     h_ = np.array([-nn[2], 0, nn[0]]); h_ /= np.linalg.norm(h_) + 1e-12
     pr = t3 @ h_; A_, B_ = t3[pr.argmin()], t3[pr.argmax()]
     if pr.max() - pr.min() < 0.03: continue
@@ -92,8 +97,12 @@ for t3, nn, _EDG in _MUROS:
             if min(a0, a1) - 0.08 <= pu <= max(a0, a1) + 0.08 and abs(a1 - a0) > 0.05:
                 pc_ = min(max(pu, min(a0, a1)), max(a0, a1)); ys_.append(e0[1] + (e1[1] - e0[1]) * (pc_ - a0) / (a1 - a0))
         yf = min(ys_) if ys_ else ya
+        _hs = [h_ for sg_ in (1, -1) for h_ in heights(TF, q[0] + sg_ * nh[0] * 0.25, q[2] + sg_ * nh[2] * 0.25) if float(os.environ.get('SUELO_MIN', -99)) < h_ < float(os.environ.get('SUELO_MAX', 99))]
+        if _hs and not any(abs(h_ - yf) < 0.3 for h_ in _hs) and any(h_ > yf for h_ in _hs): yf = min(h_ for h_ in _hs if h_ > yf)          # muro de colisión que baja por debajo del suelo
         # lado del paso para el techo
         ytop = max(techo_y(q[0] + nh[0] * 0.2, q[2] + nh[2] * 0.2, yf), techo_y(q[0] - nh[0] * 0.2, q[2] - nh[2] * 0.2, yf))
+        _hc = [h_ for h_ in _hs if yf < h_ < yf + 1.2]
+        if _hc: ytop = max(ytop, max(techo_y(q[0] + sg_ * nh[0] * 0.2, q[2] + sg_ * nh[2] * 0.2, max(_hc)) for sg_ in (1, -1)))          # rampa junto al muro: techo de la rampa
         cols.append((q, pu, yf, ytop))
     for (q0, p0, y0, t0), (q1, p1, y1, t1) in zip(cols[:-1], cols[1:]):
         for b0, b1, tx, esc in BANDAS:
@@ -117,6 +126,7 @@ for g, lst in grupo.items():
     u = P @ up; v = P @ ac; u0, u1 = u.min(), u.max(); v0, v1 = v.min(), v.max()
     y0 = P[np.argmin(u), 1]; y1 = P[np.argmax(u), 1]
     for k in lst:
+        if os.environ.get('SIN_TECHO'): break
         c = T[k].mean(0); q = T[k].copy(); q[:, 1] = [techo_y(p[0], p[2], p[1]) for p in T[k]]; tri(TEX['techo'], q, q[:, [0, 2]])
     if y1 - y0 < 0.3 or u1 - u0 < 0.4:
         for k in lst: tri(TEX['suelo'], T[k], T[k][:, [0, 2]] / E)
@@ -149,9 +159,10 @@ for d in G:
     if best is None or best[0] > 1.6: print('  puerta sin pared:', d['dst']); continue
     _, t3, nh = best; p0 = t3[0, [0, 2]]; tg = np.array([-nh[1], nh[0]])
     pc = p0 + tg * ((c - p0) @ tg)                          # centro de la puerta sobre la pared
-    lados = [sg for sg in (1.0, -1.0) if len(heights(TF, *(pc + nh * sg * 0.4)))]
+    _hv = lambda q_: (lambda h_: h_[(h_ < float(os.environ.get('SUELO_MAX', 99))) & (h_ > float(os.environ.get('SUELO_MIN', -99)))])(np.asarray(heights(TF, *q_)))
+    lados = [sg for sg in (1.0, -1.0) if len(_hv(pc + nh * sg * 0.4))]
     lado = lados[0] if len(lados) == 1 else (np.sign((c - pc) @ nh) or 1.0)          # la puerta mira al lado del paso
-    hh = heights(TF, *(pc + nh * lado * 0.4)); hh = hh[hh < float(os.environ.get('SUELO_MAX', 99))]
+    hh = _hv(pc + nh * lado * 0.4)
     yf = float(hh.min()) if len(hh) else float(t3[:, 1].min())
     W_, H_ = 1.0, 2.2; o = np.array([pc[0], yf, pc[1]]); tt = np.array([tg[0], 0, tg[1]]); nn3 = np.array([nh[0], 0, nh[1]]) * lado
     P = lambda a_, b_, c_: o + tt * a_ + np.array([0, b_, 0]) + nn3 * c_

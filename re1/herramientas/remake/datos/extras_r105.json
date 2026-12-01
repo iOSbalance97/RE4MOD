@@ -111,5 +111,23 @@
     0.58
    ]
   }
+ ],
+ "espejar_hojas": [
+  {
+   "que": "puerta doble al vestíbulo: pomos y pasadores junto a la otra hoja",
+   "min": [
+    9.3,
+    -0.3,
+    -1.4
+   ],
+   "max": [
+    9.95,
+    3.4,
+    1.45
+   ],
+   "mat": "door2|doaplate",
+   "hoja": "door2",
+   "eje": "z"
+  }
  ]
 }

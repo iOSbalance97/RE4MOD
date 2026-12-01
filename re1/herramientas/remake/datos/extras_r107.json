@@ -15,7 +15,7 @@
    "mat": "OBJ18"
   },
   {
-   "que": "marcos dorados que asoman por las s\u00e1banas",
+   "que": "marcos dorados que asoman por las sábanas",
    "min": [
     4.0,
     -0.3,
@@ -29,7 +29,7 @@
    "mat": "GAKU1[2-6]"
   },
   {
-   "que": "s\u00e1banas de UC (abiertas por detr\u00e1s): se cambian por muebles tapados enteros",
+   "que": "sábanas de UC (abiertas por detrás): se cambian por muebles tapados enteros",
    "min": [
     3.9,
     -0.3,
@@ -130,7 +130,7 @@
  ],
  "retexturizar": [
   {
-   "que": "cuarto de las s\u00e1banas (a juego con el pasillo)",
+   "que": "cuarto de las sábanas (a juego con el pasillo)",
    "min": [
     4.1,
     -0.2,
@@ -180,6 +180,24 @@
     2.48,
     1.47
    ]
+  }
+ ],
+ "espejar_hojas": [
+  {
+   "que": "puerta doble al vestíbulo: pomos y pasadores junto a la otra hoja",
+   "min": [
+    -4.95,
+    -0.3,
+    -1.4
+   ],
+   "max": [
+    -3.95,
+    2.8,
+    1.75
+   ],
+   "mat": "door2|doaplate",
+   "hoja": "door2",
+   "eje": "z"
   }
  ]
 }

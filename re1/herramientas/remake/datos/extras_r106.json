@@ -501,68 +501,7 @@
    }
   }
  ],
- "retexturizar": [
-  {
-   "que": "pared lisa del rincón junto a la escalerilla (+x): paneles y zócalo de madera como el resto del vestíbulo",
-   "min": [
-    2.15,
-    5.3,
-    -6.96
-   ],
-   "max": [
-    4.35,
-    9.95,
-    -6.74
-   ],
-   "excluir": "^(?!yg_wall04)",
-   "y_suelo": 5.5,
-   "y_techo": 9.95,
-   "zocalo": 1.0,
-   "cornisa": 0.0,
-   "pared": "cas_panel_vest.png",
-   "moldura": "yg_wood11.png",
-   "suelo": "yg_wall01.png",
-   "techo": "yg_wall01.png",
-   "escala_uv": [
-    1.03,
-    2.45
-   ],
-   "origen_uv": [
-    2.21,
-    6.5
-   ]
-  },
-  {
-   "que": "pared lisa del rincón junto a la escalerilla (-x): paneles y zócalo de madera como el resto del vestíbulo",
-   "min": [
-    -4.35,
-    5.3,
-    -6.96
-   ],
-   "max": [
-    -2.15,
-    9.95,
-    -6.74
-   ],
-   "excluir": "^(?!yg_wall04)",
-   "y_suelo": 5.5,
-   "y_techo": 9.95,
-   "zocalo": 1.0,
-   "cornisa": 0.0,
-   "pared": "cas_panel_vest.png",
-   "moldura": "yg_wood11.png",
-   "suelo": "yg_wall01.png",
-   "techo": "yg_wall01.png",
-   "escala_uv": [
-    1.03,
-    2.45
-   ],
-   "origen_uv": [
-    -4.27,
-    6.5
-   ]
-  }
- ],
+ "retexturizar": [],
  "quitar_final": [
   {
    "que": "alfombra sobre el hueco central por fuera de la barandilla (+x)",
@@ -591,6 +530,20 @@
     0.62
    ],
    "mat": "ceilling01"
+  },
+  {
+   "que": "pared de madera en medio de la galería oeste (z -2.26), no existe en el REmake",
+   "min": [
+    -6.22,
+    6.3,
+    -2.34
+   ],
+   "max": [
+    -4.3,
+    8.7,
+    -2.18
+   ],
+   "mat": "wood11"
   }
  ]
 }
