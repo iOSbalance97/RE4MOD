@@ -14,7 +14,7 @@ def load(f):
 sala, col = sys.argv[1], sys.argv[2]; salida = sys.argv[3] if len(sys.argv) > 3 else '/tmp/auditoria.json'
 P, _ = load(sala); C, _ = load(col)
 n = np.cross(C[:, 1] - C[:, 0], C[:, 2] - C[:, 0]); A = np.linalg.norm(n, axis=1) / 2; n /= 2 * A[:, None] + 1e-12
-suelo = C[(n[:, 1] > 0.45) & (C[:, :, 1].mean(1) < float(os.environ.get('SUELO_YMAX', 99)))]; pared = C[np.abs(n[:, 1]) < 0.35]
+suelo = C[(n[:, 1] > 0.45) & (C[:, :, 1].mean(1) < float(os.environ.get('SUELO_YMAX', 99))) & (C[:, :, 1].mean(1) > float(os.environ.get('SUELO_YMIN', -99)))]; pared = C[np.abs(n[:, 1]) < 0.35]
 # puntos de muestreo cada PASO m en los suelos pisables
 PASO = float(os.environ.get('PASO', 0.7)); rng = np.random.default_rng(0); pts = []
 for t in suelo:

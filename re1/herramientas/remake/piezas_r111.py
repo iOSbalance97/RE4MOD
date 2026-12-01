@@ -65,6 +65,23 @@ P.alfombra((11.3, -5.85), 3.2, 3.6, 0.012, alf3)
 P.cortina((13.82, -8.1), (13.82, -3.6), 0.0, 3.35, velo, normal=(-1, 0), fondo=0.10)
 P.cortina((10.05, -3.57), (13.8, -3.57), 0.0, 3.35, velo, normal=(0, -1), fondo=0.10)
 P.caja((13.70, 3.25, -8.12), (14.27, 3.40, -3.57), madera_o, 0.5)          # galería de la cortina
+# muro norte de la sala del fondo: paneles grises de arriba abajo y el espejo grande con marco dorado (REmake)
+import numpy as _np, os as _os
+_g = _np.asarray(Image.open(f'{U}/r103/cas_zocalo.png').convert('RGB'), _np.float32); _l = _g @ _np.array([0.3, 0.59, 0.11])
+Image.fromarray(_np.clip(_np.stack([_l * 0.78, _l * 0.80, _l * 0.84], -1), 0, 255).astype(_np.uint8)).save(f'{sys.argv[1]}/_panel_gris.png')
+gris = P.mat('m_panel_gris', f'{sys.argv[1]}/_panel_gris.png')
+for y0 in (0.0, 1.13, 2.26):
+    P.quad(gris, [(13.75, y0, -8.10), (8.8, y0, -8.10), (8.8, y0 + 1.13, -8.10), (13.75, y0 + 1.13, -8.10)], [[13.75 / 0.95, 0], [8.8 / 0.95, 0], [8.8 / 0.95, 1], [13.75 / 0.95, 1]])
+for y0 in (1.12, 2.25):
+    P.caja((8.8, y0 - 0.03, -8.12), (13.75, y0 + 0.03, -8.06), madera_o, 0.3)
+P.caja((8.8, 3.25, -8.12), (13.75, 3.40, -7.98), madera_o, 0.5)          # cornisa
+EX0, EX1, EY0, EY1 = 10.25, 13.25, 0.12, 3.0
+_esp = '/home/claude/re1gc/modelos/espejo_r111.png'
+if not _os.path.exists(_esp): Image.new('RGB', (256, 256), (40, 42, 48)).save(_esp)
+espejo = P.mat('m_espejo', _esp)
+P.quad(espejo, [(EX1, EY0, -8.07), (EX0, EY0, -8.07), (EX0, EY1, -8.07), (EX1, EY1, -8.07)], [[0, 0], [1, 0], [1, 1], [0, 1]])
+for a, b in (((EX0 - 0.14, EY0 - 0.12), (EX1 + 0.14, EY0)), ((EX0 - 0.14, EY1), (EX1 + 0.14, EY1 + 0.16)), ((EX0 - 0.14, EY0), (EX0, EY1)), ((EX1, EY0), (EX1 + 0.14, EY1))):
+    P.caja((a[0], a[1], -8.12), (b[0], b[1], -8.0), marco, 0.25)
 P.caja((8.76, 0.0, -7.02), (9.98, 2.35, -4.86), madera_o, 0.5, caras=['-x', '+z', '-z', '+y', '-y'])
 for z0, z1 in ((-6.98, -5.94), (-5.94, -4.9)):
     P.quad(puerta_a, [(9.985, 0.05, z0), (9.985, 0.05, z1), (9.985, 2.3, z1), (9.985, 2.3, z0)][::-1], [[1, 1], [0, 1], [0, 0], [1, 0]][::-1])

@@ -74,11 +74,29 @@ for x in (-7.5, -5.0, -2.5): ventanal((x, 4.0), 0.85, 4.75, 2.0, (0, -1))
 for x in (-6.25, -3.75): aplique(x, 5.85, 2.6, 0, 1)
 P.alfombra_tira((-9.0, 3.3), (-1.3, 3.3), 0.75, 4.012, alf)
 P.cuadro((-8.4, 5.7, 0.0), 0.7, 0.9, (1, 0), c3, marco)
-# ---- galería de abajo (y 3, x 0.5..9.5): banco en el hueco del sur, macetas, ventana con hiedra, farol
-for x, z in ((1.8, 2.9), (6.6, 3.45), (8.6, 3.75)): macetero(x, 3.0, z)
-ventanal((4.2, 4.5), 1.0, 3.7, 2.0, (0, -1))
-for k in range(4): mata(3.4 + k * 0.5 + rng.uniform(-0.1, 0.1), 3.6 + rng.uniform(0, 1.0), 4.46, 1.2, 0.7, 1, hiedra)
-farol(3.5, 3.0, 3.6); farol(7.8, 3.0, 3.4)
+# ---- galería acristalada de abajo (y 3, x 0.5..8; REmake: mirador medio exterior con ventanales de hierro al sur,
+#      paneles de madera al norte, suelo de mosaico, techo de tablas, bancos y macetas)
+mosaico = P.mat('m_mosaico', '/home/claude/re1gc/modelos/mosaico_r212.png')
+vidrio = P.mat('m_ventanal', '/home/claude/re1gc/modelos/ventanal_r212.png')
+P.quad(mosaico, [(0.5, 3.006, 2.35), (0.5, 3.006, 4.55), (8.0, 3.006, 4.55), (8.0, 3.006, 2.35)], [[0.5, 2.35], [0.5, 4.55], [8.0, 4.55], [8.0, 2.35]])
+SUR = [((1.1, 2.5), (2.5, 2.5)), ((4.5, 2.4), (6.3, 2.4)), ((2.5, 3.2), (4.5, 3.2))]          # muros quitados a sala_mansion (EXCLUIR_PAREDES)
+zoc = P.mat('m_zocalo', f'{U}/r108/r108_habaki01.png')
+for (x0, z0), (x1, _) in SUR:          # zócalo, alféizar, ventanal de hierro y friso hasta el techo
+    x0 -= 0.08; x1 += 0.08; L = x1 - x0; nr = max(1, round(L / 1.4))
+    P.quad(zoc, [(x0, 3.0, z0), (x1, 3.0, z0), (x1, 3.79, z0), (x0, 3.79, z0)], [[0, 0], [L / 0.95, 0], [L / 0.95, 0.83], [0, 0.83]], dos=True)
+    P.quad(vidrio, [(x0, 3.79, z0), (x1, 3.79, z0), (x1, 5.98, z0), (x0, 5.98, z0)], [[0, 0], [nr, 0], [nr, 1], [0, 1]], dos=True)
+    P.caja((x0, 5.98, z0 - 0.02), (x1, 6.3, z0 + 0.06), madera_o, 0.3)
+    P.caja((x0, 3.75, z0 - 0.02), (x1, 3.81, z0 + 0.18), madera_o, 0.3)          # alféizar
+    for k in range(3): mata(x0 + 0.3 + (L - 0.6) * rng.uniform(0, 1), 3.81, z0 + 0.1, 0.45 + rng.uniform(0, 0.25), 0.35, 2)
+NORTE = [((0.4, 4.2), (2.9, 4.2)), ((2.9, 4.5), (5.5, 4.5)), ((5.5, 4.5), (5.8, 3.9)), ((5.8, 3.85), (6.4, 3.85)), ((6.4, 3.8), (6.9, 3.8)), ((6.9, 3.8), (7.2, 4.2))]
+for (x0, z0), (x1, z1) in NORTE:          # paneles de madera de arriba abajo
+    L = np.hypot(x1 - x0, z1 - z0); ux, uz = (x1 - x0) / L * 0.08, (z1 - z0) / L * 0.08
+    x0, z0, x1, z1 = x0 - ux, z0 - uz, x1 + ux, z1 + uz; L += 0.16
+    for y0 in (3.0, 4.1, 5.2):
+        P.quad(zoc, [(x0, y0, z0), (x1, y0, z1), (x1, y0 + 1.1, z1), (x0, y0 + 1.1, z0)], [[0, 0], [L / 1.1, 0], [L / 1.1, 1], [0, 1]], dos=True)
+    P.quad(madera_o, [(x0, 6.3, z0), (x1, 6.3, z1), (x1, 6.3, z1), (x0, 6.3, z0)], [[0, 0], [1, 0], [1, 1], [0, 1]])
+for x, z in ((1.8, 2.9), (6.6, 3.45), (0.9, 3.85)): macetero(x, 3.0, z)
+farol(3.5, 3.0, 3.6); farol(6.9, 3.0, 3.3)
 # ---- pasillo del fondo (x 9.85..11.28, z -7..4.24, y 4)
 P.alfombra_tira((10.57, 2.2), (10.57, -6.7), 0.75, 4.012, alf)
 P.cuadro((10.57, 5.75, -7.0), 0.9, 1.2, (0, 1), c2, marco)

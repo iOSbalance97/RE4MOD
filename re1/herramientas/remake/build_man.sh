@@ -10,6 +10,15 @@ rm -rf ../salas_man/$r
 env CAS=$CAS OSCURO=${OSCURO:-0.85} ALTO=${ALTO:-3.0} SUELO_MAX=${SUELO_MAX:-99} TEXJSON="$TEXJSON" EXCLUIR_PAREDES="$EXCLUIR_PAREDES" OSCURO_EXTRA=${OSCURO_EXTRA:-0.9} \
   MODELOS_EXTRA="/home/claude/re1gc/modelos/piezas_$r/piezas.obj;/home/claude/re1gc/modelos/props_$r/props.obj$MODELOS_MAS" \
   timeout 900 python3 sala_mansion.py $r ../salas_man/$r >> /tmp/man_$r.log 2>&1 || { tail -5 /tmp/man_$r.log; exit 1; }
+if [ -n "$OSCURO_TOTAL" ]; then python3 - ../salas_man/$r $OSCURO_TOTAL <<'Q'
+import sys, glob, os, re, numpy as np
+from PIL import Image
+for p in glob.glob(sys.argv[1] + '/*.png'):
+    if re.search(r'pantalla|farol|cera|candl|llama|espejo|glass_01_light|ventanal', os.path.basename(p), re.I): continue
+    im = Image.open(p); m = im.mode; a = np.asarray(im.convert('RGBA'), np.float32); a[..., :3] *= float(sys.argv[2])
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').convert(m).save(p)
+Q
+fi
 [ -f ../salas4/$r/luces_s4.json ] || cp ../salas4/$r/luces.json ../salas4/$r/luces_s4.json
 python3 - $r <<'P'
 import json, sys
