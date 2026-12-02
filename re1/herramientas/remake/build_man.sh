@@ -19,6 +19,7 @@ for p in glob.glob(sys.argv[1] + '/*.png'):
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').convert(m).save(p)
 Q
 fi
+[ -f extras_$r.json ] && python3 post_quitar.py ../salas_man/$r extras_$r.json
 [ -f ../salas4/$r/luces_s4.json ] || cp ../salas4/$r/luces.json ../salas4/$r/luces_s4.json
 python3 - $r <<'P'
 import json, sys

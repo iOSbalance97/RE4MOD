@@ -10,6 +10,30 @@
    "texturas": {
     "r111_door_a": "r111_door_a.png"
    }
+  },
+  {
+   "obj": "/home/claude/re1gc/modelos/faroles_r203/faroles.obj",
+   "x": 0.0,
+   "y0": 0.0,
+   "z": 0.0,
+   "giro": 0.0,
+   "escala": 1.0,
+   "texturas": {
+    "r111_rust_c": "r111_rust_c.png",
+    "r111_glass_01_light": "r111_glass_01_light.png"
+   }
+  },
+  {
+   "que": "cristal del ventanal del comedor superior: sin \u00e9l queda el ventanal roto (evento: se rompe al pasar la 2\u00aa o 3\u00aa vez)",
+   "obj": "/home/claude/re1gc/modelos/cristal_r203/cristal.obj",
+   "x": 0.0,
+   "y0": 0.0,
+   "z": 0.0,
+   "giro": 0.0,
+   "escala": 1.0,
+   "texturas": {
+    "cas_cristal_ventanal": "cas_cristal_ventanal.png"
+   }
   }
  ],
  "quitar_final": [
@@ -55,5 +79,6 @@
    ],
    "mat": "r111_door_a|door_nobu"
   }
- ]
+ ],
+ "evento_ventanal_roto": "Dise\u00f1o del ventanal roto guardado: es el modelo de UC tal cual (marco sin cristal y el comedor superior detr\u00e1s). Para el evento, quitar el modelo 'cristal_r203' (o montar la variante sin \u00e9l) cuando se pase por 2\u00aa/3\u00aa vez."
 }

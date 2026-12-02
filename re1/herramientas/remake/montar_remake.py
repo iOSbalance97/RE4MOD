@@ -61,6 +61,14 @@ for f_ in (1, 2):
     if f_ == 1: libres.remove(0x00); HUECO[INICIO] = (1, 0x00); rs.remove(INICIO)
     for r in rs:
         HUECO[r] = (f_, libres.pop(0)) if libres else (f_, extra.pop(0))
+# salas con lluvia: van al hueco de una sala de tormenta de RE4 y conservan su script (R111Init: lluvia, gotas sobre
+# León, truenos) y sus efectos (EFF) y sonidos; el que ocupaba ese hueco pasa al de la sala con lluvia
+LLUVIA = {'r203': (1, 0x11)}
+for _r, _h in LLUVIA.items():
+    if _r in HUECO:
+        _otro = [k for k, v in HUECO.items() if v == _h]
+        if _otro: HUECO[_otro[0]] = HUECO[_r]
+        HUECO[_r] = _h
 nuevas = sorted(r for r, (f_, i) in HUECO.items() if i not in EN_TABLA[f_])
 print(f'{len(HUECO)} salas; {len(nuevas)} en ids nuevos (fuera de la tabla de la fase): {" ".join(nuevas)}')
 
@@ -195,6 +203,10 @@ def montar(r):
     src = f'{ORIG}/St{f_}/{name}.das'
     sig, snd_rec, snd, body, _ = RI.read_das(BASE[2])          # base ligera (r22b: solo escenario) para no gastar memoria
     entries, rel = RI.parse_body(body)
+    if r in LLUVIA:          # efectos y sonidos de la sala de tormenta original (lluvia, gotas, truenos, viento)
+        sig, snd_rec, snd, b2, _ = RI.read_das(src)
+        eff = [d for t, d in RI.parse_body(b2)[0] if drs.tag_name(t) == 'EFF'][0]
+        entries = [[t, eff if drs.tag_name(t) == 'EFF' else d] for t, d in entries]
     recs = [door_rec(k, *x[:4]) for k, x in enumerate(AEVS.get(r, []))]
     aev = b'AEV\0' + struct.pack('>HH8x', 0x104, len(recs)) + b''.join(recs)
     base = DIR_INICIO if r == INICIO else f'{R1}/re4/re_{r}'
@@ -206,6 +218,8 @@ def montar(r):
            'CAM': CAM_VACIO}
     lamp = []
     fl = f'{R1}/salas_uc5/{r}/luces.json' if (r == INICIO or bmod.endswith('_uc')) else f'{R1}/salas4/{r}/luces.json'
+    if os.path.exists(f'{R1}/work/luces_{r}.json'): fl = f'{R1}/work/luces_{r}.json'          # luces puestas a mano (sustituyen a las de UC)
+    fac = json.load(open(fl)).get('intensidad', 1.0) if os.path.exists(fl) else 1.0
     if os.path.exists(fl) and (r == INICIO or bmod != base):
         fu = json.load(open(fl))['fuentes']; grupos_l = []
         for p in fu:
@@ -216,7 +230,9 @@ def montar(r):
     llam = []
     if os.path.exists(fl) and (r == INICIO or bmod != base):
         llam = [tuple(tp(r, np.array(p) * 1000)) for p in json.load(open(fl)).get('llamas', [])]
-    amb, nl, nluz = uc_ambiente.ambiente('r22b', llam, lamp, horneada=True); new.update(amb)
+    amb, nl, nluz = uc_ambiente.ambiente('r22b', llam, lamp, horneada=True, intensidad=fac)
+    if r in LLUVIA: amb.pop('EAR')          # sin áreas de efecto: toda la sala a la intemperie (lluvia y salpicaduras)
+    new.update(amb)
     done = set(); out = []
     for t, d in entries:
         n = drs.tag_name(t)
@@ -245,7 +261,7 @@ ENTRADA = tuple(J.tolist())
 # ---------------- scripts fuera (Rel) y enemigos fuera (ESL)
 if SOLO: open(f'{OUT}/../FIN_MONTAJE', 'w').write('solo'); raise SystemExit
 for pref, f_ in (('st1', 1), ('st2', 2)):
-    lst = sorted(EN_TABLA[f_])
+    lst = sorted(set(EN_TABLA[f_]) - {i for _r, (ff, i) in LLUVIA.items() if ff == f_ and _r in HUECO})          # las de lluvia conservan su script
     tmp = f'/tmp/rel_{pref}'; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
     for f in os.listdir(f'{ORIG}/Rel'):
         if f.startswith(pref + '_'): shutil.copy(f'{ORIG}/Rel/{f}', tmp)

@@ -156,3 +156,40 @@ class Piezas:
                     for q in uv: fo.write(f'vt {q[0]:.4f} {q[1]:.4f}\n')
                     fo.write(f'f {n}/{n} {n+1}/{n+1} {n+2}/{n+2}\n'); n += 3
         print(f'{nombre}: {sum(len(l) for l in self.geo.values())} triángulos, {len(self.tex)} texturas')
+
+
+def importar_obj(P, obj, pos, giro=0.0, escala=1.0, oscuro=1.0, prefijo='imp', suelo=True, tinte=None):
+    """mete un modelo OBJ ya hecho (pieza de RE4 o de UC) en las piezas: giro en grados sobre Y, escala, y la base
+    del modelo (su y mínima) apoyada en pos[1] si suelo; pos es el centro de la base. Devuelve la caja final."""
+    base = os.path.dirname(obj); V = []; T = []; mats = {}; cur = None; tex = {}; caras = []
+    mtl = None
+    for l in open(obj):
+        if l.startswith('mtllib'): mtl = os.path.join(base, l.split()[1])
+    if mtl:
+        n_ = None
+        for l in open(mtl):
+            if l.startswith('newmtl'): n_ = l.split()[1]
+            elif l.startswith('map_Kd') and n_: tex[n_] = os.path.join(os.path.dirname(mtl), l.split()[1])
+    for l in open(obj):
+        if l.startswith('v '): V.append([float(x) for x in l.split()[1:4]])
+        elif l.startswith('vt '): T.append([float(x) for x in l.split()[1:3]])
+        elif l.startswith('usemtl'): cur = l.split()[1]
+        elif l.startswith('f '):
+            idx = [x.split('/') for x in l.split()[1:]]
+            vi = [int(x[0]) - 1 for x in idx]; ti = [int(x[1]) - 1 if len(x) > 1 and x[1] else 0 for x in idx]
+            for k in range(1, len(vi) - 1): caras.append((cur, [vi[0], vi[k], vi[k + 1]], [ti[0], ti[k], ti[k + 1]]))
+    V = np.array(V) * escala; T = np.array(T) if T else np.zeros((1, 2))
+    c = np.array([(V[:, 0].min() + V[:, 0].max()) / 2, V[:, 1].min() if suelo else 0.0, (V[:, 2].min() + V[:, 2].max()) / 2])
+    V = V - c; g = np.radians(giro); R = np.array([[np.cos(g), 0, np.sin(g)], [0, 1, 0], [-np.sin(g), 0, np.cos(g)]])
+    V = V @ R.T + np.array(pos)
+    for m, vi, ti in caras:
+        nm = f'{prefijo}_{m}'
+        if nm not in P.tex:
+            png = tex.get(m)
+            if png is None or not os.path.exists(png): continue
+            P.mat(nm, png, oscuro)
+            if tinte is not None:
+                im = Image.open(f'{P.out}/{nm}.png').convert('RGBA'); a = np.asarray(im, np.float32); a[..., :3] *= np.array(tinte)
+                Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save(f'{P.out}/{nm}.png')
+        P.tri(nm, V[vi], T[ti])
+    return V.min(0), V.max(0)

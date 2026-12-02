@@ -1,0 +1,4 @@
+{"quitar_final": [
+ {"que": "techo sobre el balcón (cielo abierto)", "min": [-0.97, 5.0, -8.0], "max": [12.0, 9.0, 6.5], "mat": "cas_techo"},
+ {"que": "frisos de arriba que quedan fuera", "min": [-0.97, 5.0, -8.0], "max": [12.0, 9.0, 6.5], "mat": "cas_listel|cas_papel"}
+]}

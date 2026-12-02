@@ -1,6 +1,6 @@
 [
  {
-  "que": "jarrón de la mesita del rincón",
+  "que": "jarr\u00f3n de la mesita del rinc\u00f3n",
   "uc": "r104",
   "mat": "r104_jar",
   "pos": [
@@ -11,7 +11,7 @@
   "escala": 1.5
  },
  {
-  "que": "jarrón del aparador norte",
+  "que": "jarr\u00f3n del aparador norte",
   "uc": "r113",
   "mat": "r113_Pod_A",
   "pos": [
@@ -44,13 +44,13 @@
   "giro": 90
  },
  {
-  "que": "araña de la sala del fondo",
+  "que": "ara\u00f1a de la sala del fondo",
   "uc": "r112",
   "mat": "r112_chandelier",
   "pos": [
-   11.3,
+   10.9,
    2.5,
-   -5.85
+   -4.7
   ]
  },
  {

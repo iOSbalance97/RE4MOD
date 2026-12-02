@@ -8,12 +8,12 @@ from piezas import Piezas
 U = '/home/claude/uc/m'
 P = Piezas(sys.argv[1])
 ventana = P.mat('m_ventana', f'{U}/r111/r111_wakuwindow.png', 0.5)
-alf = P.mat('m_alfombra', f'{U}/r112/r112_jutan02.png', 0.8); alf2 = P.mat('m_alfombra2', f'{U}/r112/r112_jutan06.png', 0.8)
-hasira = P.mat('m_columna', f'{U}/r108/r108_hasira01.png'); madera_o = P.mat('m_madera_osc', f'{U}/r103/cas_armario_osc.png')
+alf = P.mat('m_alfombra', f'{U}/re5/re5_alfombra.png'); alf2 = P.mat('m_alfombra2', f'{U}/r112/r112_jutan06.png', 0.8)
+hasira = P.mat('m_columna', f'{U}/r108/r108_hasira01.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/re5_madera_osc.png')
 laton = P.mat('m_laton', f'{U}/r101/cas_laton.png'); hierro = P.mat('m_hierro', f'{U}/r103/cas_hierro.png', 0.55)
 faro = P.mat('m_farol', f'{U}/r111/r111_glass_01_light.png'); pantalla = P.mat('m_pantalla', f'{U}/r101/EO_dentou1b.png')
-marco = P.mat('m_marco', f'{U}/r101/EO_gakubuchi1.png'); c1 = P.mat('m_cuadro1', f'{U}/r108/r108_kaiga05.png'); c2 = P.mat('m_cuadro2', f'{U}/r108/r108_kaiga06.png')
-c3 = P.mat('m_cuadro3', f'{U}/r108/r108_kaiga07.png')
+marco = P.mat('m_marco', f'{U}/r101/EO_gakubuchi1.png'); c1 = P.mat('m_cuadro1', f'{U}/re5/re5_castillo.png'); c2 = P.mat('m_cuadro2', f'{U}/r108/r108_kaiga06.png')
+c3 = P.mat('m_cuadro3', f'{U}/re5/re5_ovalo.png')
 maceta = P.mat('m_maceta', f'{U}/r111/r111_pot_ue_new.png'); tierra = P.mat('m_tierra', f'{U}/r111/r111_ground_tuchi.png', 0.6)
 rama = P.mat('m_planta', f'{U}/r111/r111_eda_01.png'); hiedra = P.mat('m_hiedra', f'{U}/r111/r111_eda_01.png', 0.8)
 ALTO = 3.2
@@ -74,33 +74,97 @@ for x in (-7.5, -5.0, -2.5): ventanal((x, 4.0), 0.85, 4.75, 2.0, (0, -1))
 for x in (-6.25, -3.75): aplique(x, 5.85, 2.6, 0, 1)
 P.alfombra_tira((-9.0, 3.3), (-1.3, 3.3), 0.75, 4.012, alf)
 P.cuadro((-8.4, 5.7, 0.0), 0.7, 0.9, (1, 0), c3, marco)
-# ---- galería acristalada de abajo (y 3, x 0.5..8; REmake: mirador medio exterior con ventanales de hierro al sur,
-#      paneles de madera al norte, suelo de mosaico, techo de tablas, bancos y macetas)
-mosaico = P.mat('m_mosaico', '/home/claude/re1gc/modelos/mosaico_r212.png')
-vidrio = P.mat('m_ventanal', '/home/claude/re1gc/modelos/ventanal_r212.png')
-P.quad(mosaico, [(0.5, 3.006, 2.35), (0.5, 3.006, 4.55), (8.0, 3.006, 4.55), (8.0, 3.006, 2.35)], [[0.5, 2.35], [0.5, 4.55], [8.0, 4.55], [8.0, 2.35]])
-SUR = [((1.1, 2.5), (2.5, 2.5)), ((4.5, 2.4), (6.3, 2.4)), ((2.5, 3.2), (4.5, 3.2))]          # muros quitados a sala_mansion (EXCLUIR_PAREDES)
-zoc = P.mat('m_zocalo', f'{U}/r108/r108_habaki01.png')
-for (x0, z0), (x1, _) in SUR:          # zócalo, alféizar, ventanal de hierro y friso hasta el techo
-    x0 -= 0.08; x1 += 0.08; L = x1 - x0; nr = max(1, round(L / 1.4))
-    P.quad(zoc, [(x0, 3.0, z0), (x1, 3.0, z0), (x1, 3.79, z0), (x0, 3.79, z0)], [[0, 0], [L / 0.95, 0], [L / 0.95, 0.83], [0, 0.83]], dos=True)
-    P.quad(vidrio, [(x0, 3.79, z0), (x1, 3.79, z0), (x1, 5.98, z0), (x0, 5.98, z0)], [[0, 0], [nr, 0], [nr, 1], [0, 1]], dos=True)
-    P.caja((x0, 5.98, z0 - 0.02), (x1, 6.3, z0 + 0.06), madera_o, 0.3)
-    P.caja((x0, 3.75, z0 - 0.02), (x1, 3.81, z0 + 0.18), madera_o, 0.3)          # alféizar
-    for k in range(3): mata(x0 + 0.3 + (L - 0.6) * rng.uniform(0, 1), 3.81, z0 + 0.1, 0.45 + rng.uniform(0, 0.25), 0.35, 2)
-NORTE = [((0.4, 4.2), (2.9, 4.2)), ((2.9, 4.5), (5.5, 4.5)), ((5.5, 4.5), (5.8, 3.9)), ((5.8, 3.85), (6.4, 3.85)), ((6.4, 3.8), (6.9, 3.8)), ((6.9, 3.8), (7.2, 4.2))]
-for (x0, z0), (x1, z1) in NORTE:          # paneles de madera de arriba abajo
-    L = np.hypot(x1 - x0, z1 - z0); ux, uz = (x1 - x0) / L * 0.08, (z1 - z0) / L * 0.08
-    x0, z0, x1, z1 = x0 - ux, z0 - uz, x1 + ux, z1 + uz; L += 0.16
-    for y0 in (3.0, 4.1, 5.2):
-        P.quad(zoc, [(x0, y0, z0), (x1, y0, z1), (x1, y0 + 1.1, z1), (x0, y0 + 1.1, z0)], [[0, 0], [L / 1.1, 0], [L / 1.1, 1], [0, 1]], dos=True)
-    P.quad(madera_o, [(x0, 6.3, z0), (x1, 6.3, z1), (x1, 6.3, z1), (x0, 6.3, z0)], [[0, 0], [1, 0], [1, 1], [0, 1]])
-for x, z in ((1.8, 2.9), (6.6, 3.45), (0.9, 3.85)): macetero(x, 3.0, z)
-farol(3.5, 3.0, 3.6); farol(6.9, 3.0, 3.3)
-# ---- pasillo del fondo (x 9.85..11.28, z -7..4.24, y 4)
-P.alfombra_tira((10.57, 2.2), (10.57, -6.7), 0.75, 4.012, alf)
-P.cuadro((10.57, 5.75, -7.0), 0.9, 1.2, (0, 1), c2, marco)
-farol(10.57, 4.0, -2.0)
-for z in (-5.0, 0.5): aplique(11.28, 5.85, z, -1, 0)
+# ---- balcón exterior (desde la bajada al final del pasillo largo): como la terraza grande, con las texturas de UC
+#      fachada de piedra con ventanas al sur y al oeste del tramo del fondo, barandilla de forja sobre pretil al norte y
+#      al este, cielo abierto, jardín y bosque abajo; la puerta acristalada del pasillo (x -0.98) queda abierta hacia dentro
+sys.path.insert(0, '/home/claude/tools'); from hmap import floors, heights
+TF = floors('/home/claude/re1gc/salas4/r212/colision.obj')
+def ys(x, z):
+    h = [v for v in heights(TF, x, z) if 2.5 < v < 4.5]
+    return max(h) if h else None
+U1 = f'{U}/r111'
+fach = P.mat('ex_fachada', f'{U1}/r111_wall_b.png', 0.42); zocp = P.mat('ex_zocalo', f'{U1}/r111_stone06.png', 0.45)
+piedra = P.mat('ex_piedra', f'{U1}/r111_ue_ishi.png', 0.42); reja = P.mat('ex_reja', f'{U1}/r111_a_01_saku_b.png')
+hierro2 = P.mat('ex_hierro', f'{U1}/r111_rust_c.png', 0.45); vent = P.mat('ex_ventana', f'{U1}/r111_wakuwindow.png', 0.45)
+bosque = P.mat('ex_bosque', f'{U1}/r111_alfa_forest_m.png', 0.55); jardin = P.mat('ex_jardin', f'{U1}/r111_ground_tuchi.png', 0.45)
+suelo_ex = P.mat('ex_suelo', f'{U1}/r111_ground_yuka.png', 0.55)
+puerta_v = P.mat('m_puerta_vidriera', f'{U}/re5/re5_puerta.png')
+YTOP = 9.0
+def tramo_y(a, b, n=6):
+    """alturas del suelo a lo largo de un tramo (escaleras y rampa): lista de (punto, y)"""
+    out = []
+    for k in range(n + 1):
+        q = a + (b - a) * k / n; y = ys(*(q + (np.array([-(b - a)[1], (b - a)[0]]) / np.linalg.norm(b - a)) * 0.25 * 0)) 
+        out.append((q, y))
+    return out
+FACH = [((-0.98, 2.6), (-0.34, 2.6)), ((-0.34, 2.6), (-0.16, 2.82)), ((-0.16, 2.82), (0.46, 2.82)), ((0.46, 2.82), (0.65, 2.98)), ((0.65, 2.98), (0.92, 2.98)),
+        ((0.92, 2.98), (1.06, 2.81)), ((1.06, 2.81), (1.06, 2.5)), ((1.06, 2.5), (2.48, 2.5)), ((2.48, 2.5), (2.48, 3.22)), ((2.48, 3.22), (4.52, 3.22)),
+        ((4.52, 3.22), (4.52, 2.43)), ((4.52, 2.43), (6.3, 2.43)), ((6.3, 2.43), (6.3, 2.82)), ((6.3, 2.82), (6.92, 2.82)), ((6.92, 2.82), (7.14, 2.6)),
+        ((7.14, 2.6), (8.0, 2.6)), ((8.0, 2.6), (9.85, 2.6)), ((9.85, 2.6), (9.85, -7.01))]
+for a, b in FACH:          # fachada de piedra desde el jardín hasta arriba, con zócalo de piedra a la altura del suelo del balcón
+    a = np.array(a); b = np.array(b); L = np.linalg.norm(b - a)
+    ya = ys(*(a + (b - a) * 0.02)) or 3.0; yb = ys(*(b - (b - a) * 0.02)) or 3.0
+    P.quad(fach, [(a[0], 0.0, a[1]), (b[0], 0.0, b[1]), (b[0], YTOP, b[1]), (a[0], YTOP, a[1])], [[0, 0], [L / 2.5, 0], [L / 2.5, YTOP / 2.5], [0, YTOP / 2.5]], dos=True)
+    P.quad(zocp, [(a[0], ya - 0.02, a[1]), (b[0], yb - 0.02, b[1]), (b[0], yb + 0.5, b[1]), (a[0], ya + 0.5, a[1])], [[0, 0], [L / 0.8, 0], [L / 0.8, 0.6], [0, 0.6]], dos=True)
+for c, nrm, w in (((3.5, 3.22), (0, 1), 1.4), ((5.4, 2.43), (0, 1), 1.2), ((1.77, 2.5), (0, 1), 1.0), ((9.85, -1.0), (1, 0), 1.0), ((9.85, -5.0), (1, 0), 1.0)):
+    yb_ = ys(c[0] + nrm[0] * 0.3, c[1] + nrm[1] * 0.3) or 3.0          # ventanas de las salas que dan al balcón (oscuras)
+    ventanal(c, w, yb_ + 0.9, 2.0, nrm)
+def barandilla(a, b, ya, yb, alto=1.0):
+    a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); t = (b - a) / L; nn = np.array([-t[1], t[0]]) * 0.09
+    P.quad(fach, [(a[0] + nn[0], 0.0, a[1] + nn[1]), (b[0] + nn[0], 0.0, b[1] + nn[1]), (b[0] + nn[0], yb, b[1] + nn[1]), (a[0] + nn[0], ya, a[1] + nn[1])], [[0, 0], [L / 2.5, 0], [L / 2.5, yb / 2.5], [0, ya / 2.5]], dos=True)
+    for s_ in (1, -1):
+        pa, pb = a + nn * s_, b + nn * s_
+        P.quad(zocp, [(pa[0], ya, pa[1]), (pb[0], yb, pb[1]), (pb[0], yb + 0.35, pb[1]), (pa[0], ya + 0.35, pa[1])], [[0, 0], [L / 0.8, 0], [L / 0.8, 0.44], [0, 0.44]], dos=True)
+    pa, pb, pc, pd = a + nn, b + nn, b - nn, a - nn
+    P.quad(piedra, [(pa[0], ya + 0.35, pa[1]), (pb[0], yb + 0.35, pb[1]), (pc[0], yb + 0.35, pc[1]), (pd[0], ya + 0.35, pd[1])], [[0, 0], [L, 0], [L, 0.2], [0, 0.2]], dos=True)
+    P.quad(reja, [(a[0], ya + 0.35, a[1]), (b[0], yb + 0.35, b[1]), (b[0], yb + alto, b[1]), (a[0], ya + alto, a[1])], [[0, 0], [L / 0.7, 0], [L / 0.7, 1], [0, 1]], dos=True)
+    e = nn * 0.5
+    pa, pb, pc, pd = a + e, b + e, b - e, a - e
+    for dy in (alto - 0.02, alto + 0.03):
+        P.quad(hierro2, [(pa[0], ya + dy, pa[1]), (pb[0], yb + dy, pb[1]), (pc[0], yb + dy, pc[1]), (pd[0], ya + dy, pd[1])], [[0, 0], [1, 0], [1, L], [0, L]], dos=True)
+    n_ = int(L / 2.0) + 1
+    for k in range(n_ + 1):
+        f = k / n_; c = a + (b - a) * f; yy = ya + (yb - ya) * f
+        P.caja((c[0] - 0.12, min(ya, yb) if 0 < f < 1 else yy, c[1] - 0.12), (c[0] + 0.12, yy + alto + 0.08, c[1] + 0.12), piedra, 0.5)
+BAR = [((-0.98, 4.0), (-0.3, 4.0)), ((-0.3, 4.0), (-0.19, 3.83)), ((-0.19, 3.83), (0.39, 3.83)), ((0.39, 3.83), (0.39, 4.18)), ((0.39, 4.18), (2.93, 4.18)),
+       ((2.93, 4.18), (2.93, 4.53)), ((2.93, 4.53), (5.53, 4.53)), ((5.53, 4.53), (5.82, 3.94)), ((5.82, 3.94), (6.41, 3.84)), ((6.41, 3.84), (6.92, 3.84)),
+       ((6.92, 3.84), (7.19, 4.24)), ((7.19, 4.24), (8.0, 4.24)), ((8.0, 4.24), (9.5, 4.24)), ((9.5, 4.24), (11.28, 4.24)), ((11.28, 4.24), (11.28, -7.01)), ((11.28, -7.01), (9.85, -7.01))]
+for a, b in BAR:
+    a_ = np.array(a); b_ = np.array(b); d_ = (b_ - a_) / np.linalg.norm(b_ - a_); nrm = np.array([d_[1], -d_[0]])
+    ya = ys(*(a_ + d_ * 0.05 + nrm * 0.3)) or ys(*(a_ + d_ * 0.05 - nrm * 0.3)) or 3.0
+    yb = ys(*(b_ - d_ * 0.05 + nrm * 0.3)) or ys(*(b_ - d_ * 0.05 - nrm * 0.3)) or 3.0
+    barandilla(a, b, ya, yb)
+# suelo de losas del balcón (encima del de sala_mansion en lo llano) y del tramo del fondo
+P.quad(suelo_ex, [(0.4, 3.006, 2.3), (0.4, 3.006, 4.6), (8.0, 3.006, 4.6), (8.0, 3.006, 2.3)], [[0.4 / 1.4, 2.3 / 1.4], [0.4 / 1.4, 4.6 / 1.4], [8.0 / 1.4, 4.6 / 1.4], [8.0 / 1.4, 2.3 / 1.4]])
+P.quad(suelo_ex, [(9.5, 4.006, -7.05), (9.5, 4.006, 4.3), (11.3, 4.006, 4.3), (11.3, 4.006, -7.05)], [[9.5 / 1.4, -7.05 / 1.4], [9.5 / 1.4, 4.3 / 1.4], [11.3 / 1.4, 4.3 / 1.4], [11.3 / 1.4, -7.05 / 1.4]])
+# muro con la puerta acristalada entre el pasillo y el balcón (x -0.98): papel por dentro, piedra por fuera
+PX = -0.98; Z0, Z1 = 2.6, 4.0; YP0, YP1 = 4.0, 6.45
+papel_i = P.mat('m_papel_i', f'{U}/m212r5/cas_papel.png')
+P.quad(papel_i, [(PX - 0.01, YP1, Z1), (PX - 0.01, YP1, Z0), (PX - 0.01, 7.25, Z0), (PX - 0.01, 7.25, Z1)], [[0, 0], [1, 0], [1, 0.6], [0, 0.6]])
+P.quad(fach, [(PX + 0.01, YP1, Z0), (PX + 0.01, YP1, Z1), (PX + 0.01, YTOP, Z1), (PX + 0.01, YTOP, Z0)], [[0, YP1 / 2.5], [0.56, YP1 / 2.5], [0.56, YTOP / 2.5], [0, YTOP / 2.5]])
+P.caja((PX - 0.08, YP1, Z0), (PX + 0.08, YP1 + 0.14, Z1), madera_o, 0.3)          # dintel
+for z_ in (Z0, Z1 - 0.1):
+    P.caja((PX - 0.08, YP0, z_), (PX + 0.08, YP1, z_ + 0.1), madera_o, 0.3)          # jambas
+P.caja((PX - 0.1, 3.99, Z0), (PX + 0.1, 4.03, Z1), piedra, 0.3)          # umbral
+for z_, s_ in ((Z0 + 0.1, 1), (Z1 - 0.1, -1)):          # hojas acristaladas abiertas hacia el pasillo, pegadas a sus muros
+    P.quad(puerta_v, [(PX - 0.02, YP0 + 0.02, z_ + 0.02 * s_), (PX - 0.62, YP0 + 0.02, z_ + 0.02 * s_), (PX - 0.62, YP1 - 0.02, z_ + 0.02 * s_), (PX - 0.02, YP1 - 0.02, z_ + 0.02 * s_)],
+           [[0.5, 0], [0, 0], [0, 1], [0.5, 1]] if s_ > 0 else [[0.5, 0], [1, 0], [1, 1], [0.5, 1]], dos=True)
+# jardín abajo y bosque alrededor
+for x0 in np.arange(-6.0, 26.0, 4.0):
+    for z0 in np.arange(-14.0, 22.0, 4.0):
+        P.quad(jardin, [(x0, 0.0, z0), (x0, 0.0, z0 + 4), (x0 + 4, 0.0, z0 + 4), (x0 + 4, 0.0, z0)], [[0, 0], [0, 2], [2, 2], [2, 0]])
+for a, b in (((-6.0, 22.0), (26.0, 22.0)), ((26.0, -14.0), (26.0, 22.0)), ((-6.0, -14.0), (26.0, -14.0)), ((-6.0, -14.0), (-6.0, 22.0))):
+    a = np.array(a); b = np.array(b); L = np.linalg.norm(b - a)
+    P.quad(bosque, [(a[0], 0.0, a[1]), (b[0], 0.0, b[1]), (b[0], 18.0, b[1]), (a[0], 18.0, a[1])], [[0, 0], [L / 12, 0], [L / 12, 1], [0, 1]], dos=True)
+for x in np.arange(-4.0, 24.0, 2.4):
+    for z in (8.5, 12.0): mata(x + rng.uniform(-0.6, 0.6), 0.0, z + rng.uniform(-0.6, 0.6), 2.2, 2.0, 4)
+for z in np.arange(-12.0, 8.0, 2.4): mata(16.0 + rng.uniform(-0.6, 0.6), 0.0, z, 2.2, 2.0, 4)
+# macetas y un farolillo muy tenue en la fachada
+for x, z in ((1.8, 2.85), (6.65, 3.2), (10.2, -3.0), (10.2, 1.5)): macetero(x, ys(x, z) or 3.0, z)
+for x, z, nx, nz in ((3.5, 3.22, 0, 1), (9.85, -2.0, 1, 0)):
+    y_ = (ys(x + nx * 0.3, z + nz * 0.3) or 3.0) + 2.6
+    P.caja((x - 0.05 * abs(nz) - 0.01 * abs(nx), y_ - 0.1, z - 0.05 * abs(nx) - 0.01 * abs(nz)), (x + 0.05 * abs(nz) + 0.03 * abs(nx), y_ + 0.1, z + 0.05 * abs(nx) + 0.03 * abs(nz)), hierro2, 0.2)
+    P.torneado((x + nx * 0.25, y_ - 0.35, z + nz * 0.25), 0.3, [(0, 0.05), (0.2, 0.1), (0.85, 0.09), (1, 0.03)], faro, lados=6)
+    APL.append([x + nx * 0.25, y_ - 0.2, z + nz * 0.25])
 P.escribir('piezas')
 json.dump({'apliques': APL, 'lamparas': LAMP, 'llamas': []}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))

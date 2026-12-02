@@ -59,7 +59,12 @@ BANDAS = [(0.0, 0.95, 'zocalo', 0.95), (0.95, 1.03, 'listel', 0.5), (1.03, ALTO 
 npar = 0
 # las dos mitades de un muro sobre una rampa (y los duplicados) se tratan como un solo muro: si no, cada mitad
 # ponía sus bandas desde su diagonal y se solapaban (parpadeo)
-_TP = T[pared]; _NP = n[pared]; _gp = list(range(len(_TP)))
+_TP = T[pared]; _NP = n[pared]
+_EXT = [[float(v) for v in c_.split(',')] for c_ in os.environ.get('EXCLUIR_TRI', '').split(';') if c_]          # triángulos de muro sueltos que no llevan papel (fuera)
+if _EXT:
+    _ct = _TP.mean(1); _k = np.array([not any(b_[0] <= c_[0] <= b_[1] and b_[2] <= c_[2] <= b_[3] for b_ in _EXT) for c_ in _ct], bool)
+    _TP = _TP[_k]; _NP = _NP[_k]
+_gp = list(range(len(_TP)))
 def _raiz(i):
     while _gp[i] != i: _gp[i] = _gp[_gp[i]]; i = _gp[i]
     return i

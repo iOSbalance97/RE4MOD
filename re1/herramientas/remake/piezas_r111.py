@@ -7,12 +7,12 @@ sys.path.insert(0, '/home/claude/re1gc/work')
 from piezas import Piezas
 U = '/home/claude/uc/m'
 P = Piezas(sys.argv[1])
-madera = P.mat('m_madera', f'{U}/r103/cas_armario.png'); madera_o = P.mat('m_madera_osc', f'{U}/r103/cas_armario_osc.png')
-panel = P.mat('m_panel', f'{U}/r103/cas_zocalo.png'); listel = P.mat('m_listel', f'{U}/r103/cas_listel.png')
+madera = P.mat('m_madera', f'{U}/re5/re5_madera.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/re5_madera_osc.png')
+panel = P.mat('m_panel', f'{U}/m111r5/cas_zocalo.png'); listel = P.mat('m_listel', f'{U}/m111r5/cas_listel.png')
 laton = P.mat('m_laton', f'{U}/r101/cas_laton.png'); bronce = P.mat('m_bronce', f'{U}/r103/cas_hierro.png', 0.55)
 globo = P.mat('m_globo', f'{U}/m111/cas_globo.png'); pantalla = P.mat('m_pantalla', f'{U}/r101/EO_dentou1b.png')
-marco = P.mat('m_marco', f'{U}/r101/EO_gakubuchi1.png'); velo = P.mat('m_terciopelo', f'{U}/r103/cas_terciopelo.png', 0.8)
-alf1 = P.mat('m_alfombra1', f'{U}/r112/r112_jutan01.png'); alf2 = P.mat('m_alfombra2', f'{U}/r112/r112_jutan02.png'); alf3 = P.mat('m_alfombra3', f'{U}/r112/r112_jutan06.png')
+marco = P.mat('m_marco', f'{U}/r101/EO_gakubuchi1.png'); velo = P.mat('m_terciopelo', f'{U}/r103/cas_terciopelo.png', 0.8); damasco = P.mat('m_damasco', f'{U}/re5/re5_damasco_tela.png', 0.8)
+alf1 = P.mat('m_alfombra1', f'{U}/re5/re5_alfombra.png'); alf2 = P.mat('m_alfombra2', f'{U}/r112/r112_jutan02.png'); alf3 = P.mat('m_alfombra3', f'{U}/r112/r112_jutan06.png')
 puerta_a = P.mat('m_puerta_armario', f'{U}/r103/cas_puerta.png')
 from PIL import Image
 im = Image.open(f'{U}/r106/r106_gaku_kaiga_01.png').convert('RGB'); w_, h_ = im.size
@@ -60,47 +60,43 @@ for xx in (-4.68, -4.27):
     for zz in (-8.1, -7.2): P.caja((xx - 0.02, 0.0, zz - 0.02), (xx + 0.02, 0.72, zz + 0.02), madera_o, 0.5)
 P.torneado((-4.47, 0.76, -7.65), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
 P.torneado((-4.47, 1.06, -7.65), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
-# ---- sala del fondo (x 8.8..14.27, z -8.12..-3.57)
-P.alfombra((11.3, -5.85), 3.2, 3.6, 0.012, alf3)
-P.cortina((13.82, -8.1), (13.82, -3.6), 0.0, 3.35, velo, normal=(-1, 0), fondo=0.10)
-P.cortina((10.05, -3.57), (13.8, -3.57), 0.0, 3.35, velo, normal=(0, -1), fondo=0.10)
+# ---- sala del fondo (x 8.8..14.27, z -8.12..-3.57): sala de arte con estatua
+from piezas import importar_obj
+P.alfombra((11.6, -5.85), 3.4, 3.6, 0.012, alf1)
+P.cortina((13.82, -8.1), (13.82, -3.6), 0.0, 3.35, damasco, normal=(-1, 0), fondo=0.10)
+P.cortina((10.05, -3.57), (13.8, -3.57), 0.0, 3.35, damasco, normal=(0, -1), fondo=0.10)
 P.caja((13.70, 3.25, -8.12), (14.27, 3.40, -3.57), madera_o, 0.5)          # galería de la cortina
-# muro norte de la sala del fondo: paneles grises de arriba abajo y el espejo grande con marco dorado (REmake)
-import numpy as _np, os as _os
-_g = _np.asarray(Image.open(f'{U}/r103/cas_zocalo.png').convert('RGB'), _np.float32); _l = _g @ _np.array([0.3, 0.59, 0.11])
-Image.fromarray(_np.clip(_np.stack([_l * 0.78, _l * 0.80, _l * 0.84], -1), 0, 255).astype(_np.uint8)).save(f'{sys.argv[1]}/_panel_gris.png')
-gris = P.mat('m_panel_gris', f'{sys.argv[1]}/_panel_gris.png')
-for y0 in (0.0, 1.13, 2.26):
-    P.quad(gris, [(13.75, y0, -8.10), (8.8, y0, -8.10), (8.8, y0 + 1.13, -8.10), (13.75, y0 + 1.13, -8.10)], [[13.75 / 0.95, 0], [8.8 / 0.95, 0], [8.8 / 0.95, 1], [13.75 / 0.95, 1]])
-for y0 in (1.12, 2.25):
-    P.caja((8.8, y0 - 0.03, -8.12), (13.75, y0 + 0.03, -8.06), madera_o, 0.3)
-P.caja((8.8, 3.25, -8.12), (13.75, 3.40, -7.98), madera_o, 0.5)          # cornisa
-EX0, EX1, EY0, EY1 = 10.25, 13.25, 0.12, 3.0
-_esp = '/home/claude/re1gc/modelos/espejo_r111.png'
-if not _os.path.exists(_esp): Image.new('RGB', (256, 256), (40, 42, 48)).save(_esp)
-espejo = P.mat('m_espejo', _esp)
-P.quad(espejo, [(EX1, EY0, -8.07), (EX0, EY0, -8.07), (EX0, EY1, -8.07), (EX1, EY1, -8.07)], [[0, 0], [1, 0], [1, 1], [0, 1]])
-for a, b in (((EX0 - 0.14, EY0 - 0.12), (EX1 + 0.14, EY0)), ((EX0 - 0.14, EY1), (EX1 + 0.14, EY1 + 0.16)), ((EX0 - 0.14, EY0), (EX0, EY1)), ((EX1, EY0), (EX1 + 0.14, EY1))):
-    P.caja((a[0], a[1], -8.12), (b[0], b[1], -8.0), marco, 0.25)
-P.caja((8.76, 0.0, -7.02), (9.98, 2.35, -4.86), madera_o, 0.5, caras=['-x', '+z', '-z', '+y', '-y'])
-for z0, z1 in ((-6.98, -5.94), (-5.94, -4.9)):
-    P.quad(puerta_a, [(9.985, 0.05, z0), (9.985, 0.05, z1), (9.985, 2.3, z1), (9.985, 2.3, z0)][::-1], [[1, 1], [0, 1], [0, 0], [1, 0]][::-1])
-P.caja((8.78, 2.35, -7.02), (10.02, 2.45, -4.86), madera, 0.5)
-P.caja((8.76, 2.45, -7.02), (9.98, 3.43, -4.86), madera_o, 0.5, caras=['+z', '-z', '-x', '+x'])
-P.quad(panel, [(9.985, 2.5, -6.98), (9.985, 2.5, -4.9), (9.985, 3.33, -4.9), (9.985, 3.33, -6.98)], [[0, 0], [2, 0], [2, 1], [0, 1]], dos=True)
+P.caja((8.8, 3.25, -8.12), (13.75, 3.40, -7.98), madera_o, 0.5)          # cornisa del muro norte
+# cuadro nuevo (muro norte): el emblema tallado en un pedestal, en la montaña nevada
+cuadro_u = P.mat('m_cuadro_umbrella', f'{U}/re5/cuadro_umbrella.png'); oro = P.mat('m_marco_oro', f'{U}/r101/EO_gakubuchi1.png')
+P.cuadro((11.9, 1.8, -8.12), 2.40, 1.80, (0, 1), cuadro_u, oro)
+foto1 = P.mat('m_foto1', f'{U}/re5/re5_foto1.png')
+P.quad(foto1, [(9.25, 1.45, -8.10), (9.95, 1.45, -8.10), (9.95, 1.97, -8.10), (9.25, 1.97, -8.10)], [[0, 0], [1, 0], [1, 1], [0, 1]])
+# estatua de mármol (UC) sobre pedestal; colisión en eat_cajas (r111)
+marmol = P.mat('m_marmol', f'{U}/re5/re5_yeso.png')
+SX, SZ = 12.1, -5.75
+P.caja((SX - 0.45, 0.0, SZ - 0.45), (SX + 0.45, 0.14, SZ + 0.45), marmol, 0.6)
+P.caja((SX - 0.34, 0.14, SZ - 0.34), (SX + 0.34, 0.92, SZ + 0.34), marmol, 0.6)
+P.caja((SX - 0.42, 0.92, SZ - 0.42), (SX + 0.42, 1.04, SZ + 0.42), marmol, 0.6)
+importar_obj(P, '/home/claude/re1gc/modelos/uc_estatua/props.obj', (SX, 1.04, SZ), giro=-90, escala=1.12, prefijo='est')
+# armario (RE4) contra el muro oeste del fondo, de frente a la sala; muro empapelado detrás (allí la colisión no tiene muro)
+importar_obj(P, '/home/claude/re1gc/modelos/re4/o_et0500/et0500.obj', (9.22, 0.0, -5.94), giro=90, escala=1.0, prefijo='arm', tinte=(0.95, 0.78, 0.6))
 # suelo y techo sobre los huecos que dejan los muebles en la colisión (allí no hay suelo de colisión: sala_mansion no los pone)
-suelo_t = P.mat('pz_suelo', f'{U}/m111/cas_artesonado.png', 0.85 / 0.9); techo_t = P.mat('pz_techo', f'{U}/m111/cas_techo_cas.png', 0.85 / 0.9)
+suelo_t = P.mat('pz_suelo', f'{U}/m111r5/cas_artesonado.png'); techo_t = P.mat('pz_techo', f'{U}/m111r5/cas_techo_cas.png')
 for x0, x1, z0, z1 in ((-2.81, -1.71, -5.31, -4.21), (-3.0, -0.29, -3.41, -2.76), (-4.75, -1.0, -7.0, -6.5), (-4.75, -3.99, -6.51, -5.84),
                        (-4.76, -4.21, -8.27, -7.08), (8.8, 10.0, -7.0, -4.88), (13.82, 14.27, -8.27, -3.5)):
     P.quad(suelo_t, [(x0, 0.0, z0), (x0, 0.0, z1), (x1, 0.0, z1), (x1, 0.0, z0)], [[x0 / 1.4, z0 / 1.4], [x0 / 1.4, z1 / 1.4], [x1 / 1.4, z1 / 1.4], [x1 / 1.4, z0 / 1.4]])
-    P.quad(techo_t, [(x0, 3.38, z0), (x1, 3.38, z0), (x1, 3.38, z1), (x0, 3.38, z1)], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]])
-papel_t = P.mat('pz_papel', f'{U}/m111/cas_papel.png', 0.85 / 0.9)
-P.quad(papel_t, [(-4.75, 0.9, -7.0), (-4.75, 0.9, -6.5), (-4.75, 3.38, -6.5), (-4.75, 3.38, -7.0)], [[-7.0 / 0.9, 0.9 / 0.9], [-6.5 / 0.9, 0.9 / 0.9], [-6.5 / 0.9, 3.38 / 0.9], [-7.0 / 0.9, 3.38 / 0.9]], dos=True)
+    P.quad(techo_t, [(x0, 3.4, z0), (x1, 3.4, z0), (x1, 3.4, z1), (x0, 3.4, z1)], [[x0, z0], [x1, z0], [x1, z1], [x0, z1]])
+papel_t = P.mat('pz_papel', f'{U}/m111r5/cas_papel.png')
+P.quad(papel_t, [(-4.75, 0.9, -7.0), (-4.75, 0.9, -6.5), (-4.75, 3.38, -6.5), (-4.75, 3.38, -7.0)], [[-7.0 / 1.5, 0.9 / 1.5], [-6.5 / 1.5, 0.9 / 1.5], [-6.5 / 1.5, 3.38 / 1.5], [-7.0 / 1.5, 3.38 / 1.5]], dos=True)
+zoc_t = P.mat('pz_zocalo', f'{U}/m111r5/cas_zocalo.png')
+P.quad(zoc_t, [(8.805, 0.0, -4.85), (8.805, 0.0, -7.08), (8.805, 0.95, -7.08), (8.805, 0.95, -4.85)], [[0, 0], [2.26, 0], [2.26, 1], [0, 1]], dos=True)
+P.quad(papel_t, [(8.805, 0.95, -4.85), (8.805, 0.95, -7.08), (8.805, 3.4, -7.08), (8.805, 3.4, -4.85)], [[0, 0.63], [1.43, 0.63], [1.43, 2.25], [0, 2.25]], dos=True)
 cera = P.mat('m_cera', f'{U}/r112/r112_candl01.png')
 LLAMAS = []
 for cx, y0, cz in ((-0.85, 1.46, -3.1), (-2.32, 1.47, -6.75)):
     for dx, dz, yb in ((0.19, 0, y0), (-0.19, 0, y0), (0, 0.19, y0), (0, -0.19, y0), (0, 0, 1.58 + (y0 - 1.46))):
         P.cilindro((cx + dx, cz + dz), 0.018, yb, yb + 0.14, cera, lados=8); LLAMAS.append([cx + dx, yb + 0.15, cz + dz])
-P.quad(papel_t, [(-4.755, 0.68, -6.52), (-4.755, 0.68, -5.84), (-4.755, 3.38, -5.84), (-4.755, 3.38, -6.52)], [[-6.52 / 0.9, 0.68 / 0.9], [-5.84 / 0.9, 0.68 / 0.9], [-5.84 / 0.9, 3.38 / 0.9], [-6.52 / 0.9, 3.38 / 0.9]], dos=True)
+P.quad(papel_t, [(-4.755, 0.68, -6.52), (-4.755, 0.68, -5.84), (-4.755, 3.38, -5.84), (-4.755, 3.38, -6.52)], [[-6.52 / 1.5, 0.68 / 1.5], [-5.84 / 1.5, 0.68 / 1.5], [-5.84 / 1.5, 3.38 / 1.5], [-6.52 / 1.5, 3.38 / 1.5]], dos=True)
 P.escribir('piezas')
-json.dump({'llamas': LLAMAS, 'lamparas': [[11.3, 2.9, -5.85]], 'apliques': [[x + nx * 0.16, y + 0.05, z + nz * 0.16] for x, y, z, nx, nz in APL] + [[-4.47, 1.2, -7.65]]}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))
+json.dump({'llamas': LLAMAS, 'lamparas': [[10.9, 2.9, -4.7]], 'apliques': [[x + nx * 0.16, y + 0.05, z + nz * 0.16] for x, y, z, nx, nz in APL] + [[-4.47, 1.2, -7.65]]}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))
