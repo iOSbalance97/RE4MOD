@@ -229,7 +229,9 @@ ZV = -12.1; nfv = np.array([0.0, 1.0])          # hacia el jardín
 GA, GB = -3.95, -2.13
 for xp in (GA - 0.37, GB + 0.37):
     importar_obj(P, f'{RP}/r108_273/pieza.obj', (xp, 9.98, ZV + 0.37), giro=0, escala=1.0, prefijo='re4')
-pg = importar_obj(P, f'{RP}/r108_171/pieza.obj', ((GA + GB) / 2, 9.98, ZV + 0.37), giro=90, escala=1.0, prefijo='re4')
+# la puerta de verja queda abierta hacia el jardín (de momento siempre accesible): hoja girada sobre el pilar oeste
+pg = importar_obj(P, f'{RP}/r108_171/pieza.obj', (GA + 0.08, 9.98, ZV + 0.37 + 0.93), giro=0, escala=1.0, prefijo='re4')
+CAJAS.append((GA + 0.0, GA + 0.16, ZV + 0.45, ZV + 2.25, 9.98, 13.2))
 # de la puerta a la esquina este: tramo de verja y pilar de esquina
 importar_obj(P, f'{RP}/r108_273/pieza.obj', (-0.62, 9.98, ZV + 0.37), giro=0, escala=1.0, prefijo='re4')          # pilar de esquina
 P.caja((GB + 0.74, 9.98, ZV + 0.2), (-0.99, 10.62, ZV + 0.54), piedra, 0.5)          # pretil entre el pilar de la puerta y el de esquina
@@ -239,12 +241,12 @@ verja_re4((-0.8, ZV + 0.74), (-0.8, GZ), (1, 0))
 verja_re4((-0.8, -13.9), (-0.8, ZV), (1, 0))
 # suelo del jardín: losas del eje (de la verja al arco tapiado) y el pedestal donde estará la máscara
 Q(losas, (-3.6, 9.985, ZV + 0.05), (-2.5, 9.985, ZV + 0.05), (-2.5, 9.985, GZ - 0.05), (-3.6, 9.985, GZ - 0.05), [[-3.6 / 1.4, ZV / 1.4], [-2.5 / 1.4, ZV / 1.4], [-2.5 / 1.4, GZ / 1.4], [-3.6 / 1.4, GZ / 1.4]], dos=False)
-PX_, PZ_ = AX, -10.15
+PX_, PZ_ = -1.32, -10.05          # pedestal a un lado (pegado a la verja este), el paso del jardín queda libre
 P.caja((PX_ - 0.32, 9.98, PZ_ - 0.32), (PX_ + 0.32, 10.12, PZ_ + 0.32), alb, 0.4)
 P.torneado((PX_, 10.12, PZ_), 0.82, [(0, 0.2), (0.08, 0.15), (0.2, 0.13), (0.5, 0.1), (0.8, 0.12), (0.92, 0.17), (1, 0.2)], piedra, lados=12)
 P.caja((PX_ - 0.27, 10.94, PZ_ - 0.27), (PX_ + 0.27, 11.02, PZ_ + 0.27), alb, 0.4)
-for x_ in (-4.9, -1.4):
-    macetero_uc(P, x_, 9.97, -9.95, 0.8)
+CAJAS.append((PX_ - 0.34, PX_ + 0.34, PZ_ - 0.34, PZ_ + 0.34, 9.98, 11.05))
+macetero_uc(P, -4.95, 9.97, -9.95, 0.8); CAJAS.append((-5.4, -4.5, -10.4, -9.5, 9.97, 10.9))
 
 # ---------------- suelo del cementerio y del jardín (césped) fuera del paseo, y bosque en capas hasta la niebla
 MAU = (-8.45, -4.45, -30.45, -25.0)          # foso de la bajada + monumento + losa apartada (sin tumbas)
@@ -263,29 +265,23 @@ for x0 in np.arange(-16.0, 9.0, 0.5):
         cx, cz = x0 + 0.25, z0 + 0.25
         if not libre_suelo(cx, cz): continue
         Q(cesped, (x0, 9.97, z0), (x0, 9.97, z0 + 0.5), (x0 + 0.5, 9.97, z0 + 0.5), (x0 + 0.5, 9.97, z0), [[x0 / 2, z0 / 2], [x0 / 2, (z0 + .5) / 2], [(x0 + .5) / 2, (z0 + .5) / 2], [(x0 + .5) / 2, z0 / 2]], dos=False)
-for (X0, X1, Z0, Z1) in ((-46, -16, -60, -2), (9, 40, -60, -2), (-16, 9, -60, -34)):          # campo lejano en losas de 6 m (re4room: cada pieza < 32 m)
+for (X0, X1, Z0, Z1) in ((-48, -16, -66, 30), (9, 40, -66, 30), (-16, 9, -66, -34)):          # campo lejano en losas de 6 m (re4room: cada pieza < 32 m)
     for x0 in np.arange(X0, X1, 6.0):
         for z0 in np.arange(Z0, Z1, 6.0):
             x1, z1 = min(x0 + 6.0, X1), min(z0 + 6.0, Z1)
             Q(cesped, (x0, 9.96, z0), (x0, 9.96, z1), (x1, 9.96, z1), (x1, 9.96, z0), [[x0 / 2, z0 / 2], [x0 / 2, z1 / 2], [x1 / 2, z1 / 2], [x1 / 2, z0 / 2]], dos=False)
-# bosque: tres capas a cada lado, cada vez más lejos y más altas (la niebla se come las de detrás)
-for k, (dist, alto_, u0) in enumerate(((0, 18.0, 0.0), (7, 24.0, 0.37), (15, 30.0, 0.71))):
-    for a, b in (((-24 - dist, -36 - dist), (16 + dist, -36 - dist)), ((-24 - dist, -36 - dist), (-24 - dist, -2.0)), ((16 + dist, -36 - dist), (16 + dist, -2.0))):
+# bosque de fondo (imagen) lejos, en tres capas que se come la niebla; delante, árboles de verdad (modelos de RE4)
+for k, (dist, alto_, u0) in enumerate(((0, 20.0, 0.0), (8, 26.0, 0.37), (16, 32.0, 0.71))):
+    for a, b in (((-30 - dist, -48 - dist), (22 + dist, -48 - dist)), ((-30 - dist, -48 - dist), (-30 - dist, 12.0 + dist)), ((22 + dist, -48 - dist), (22 + dist, 12.0 + dist)),
+                 ((-30 - dist, 12.0 + dist), (22 + dist, 12.0 + dist))):          # también detrás de la mansión (sin huecos al cielo)
         a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); ns = int(np.ceil(L / 6.0)); per = 12 + 3 * k
         for j in range(ns):          # en tramos de <= 6 m (re4room)
             pa, pb = a + (b - a) * j / ns, a + (b - a) * (j + 1) / ns; ua, ub = u0 + L * j / ns / per, u0 + L * (j + 1) / ns / per
             Q(bosque, (pa[0], 9.9, pa[1]), (pb[0], 9.9, pb[1]), (pb[0], 9.9 + alto_, pb[1]), (pa[0], 9.9 + alto_, pa[1]), [[ua, 0], [ub, 0], [ub, 1], [ua, 1]])
-# primera fila de árboles sueltos (planos cruzados) entre las tumbas y el bosque
-ARB = [(-17.5, -12.0, 9.0), (-19.0, -20.5, 10.5), (-16.5, -28.0, 8.5), (-9.0, -33.0, 9.5), (2.0, -33.5, 10.0), (10.5, -27.0, 9.0), (11.5, -17.0, 10.0), (-18.0, -4.5, 9.0)]
-for k in range(18):          # más árboles sueltos al fondo y a los lados, a distintas distancias
-    a_ = rng.uniform(0, 1)
-    if k % 3 == 0: ARB.append((rng.uniform(-22, 14), rng.uniform(-35, -31.5), rng.uniform(8, 12)))
-    elif k % 3 == 1: ARB.append((rng.uniform(-23, -16.5), rng.uniform(-34, -3), rng.uniform(8, 12)))
-    else: ARB.append((rng.uniform(9.5, 15), rng.uniform(-34, -10.5), rng.uniform(8, 12)))
-for x, z, h in ARB:
-    for g_ in (0, 90):
-        d_ = np.array([np.cos(np.radians(g_)), np.sin(np.radians(g_))]) * h * 0.45
-        Q(bosque, (x - d_[0], 9.9, z - d_[1]), (x + d_[0], 9.9, z + d_[1]), (x + d_[0], 9.9 + h, z + d_[1]), (x - d_[0], 9.9 + h, z - d_[1]), [[0.1, 0], [0.45, 0], [0.45, 1], [0.1, 1]])
+ARB = [(-14.5, -11.0), (-15.5, -19.5), (-15.0, -29.0), (-6.0, -34.0), (4.0, -34.0), (10.5, -27.5), (10.0, -17.5), (-18.5, -5.5)]
+for k, (x, z) in enumerate(ARB):
+    m_ = ('r108_357', 'r108_377')[k % 2]
+    importar_obj(P, f'{RP}/{m_}/pieza.obj', (x + rng.uniform(-0.6, 0.6), 9.9, z + rng.uniform(-0.6, 0.6)), giro=rng.uniform(0, 360), escala=rng.uniform(1.15, 1.6), prefijo='re4')
 
 # ---------------- tumbas y árboles secos (cementerio de RE4), fuera del paseo
 TUMBAS = ['r108_323', 'r108_157', 'r108_151', 'r108_332', 'r108_323', 'r108_157']
@@ -301,7 +297,7 @@ for fila_z in np.arange(-15.6, -30.0, -2.6):
         if rng.random() < 0.25 or NT >= 17: continue
         m_ = TUMBAS[NT % len(TUMBAS)] if rng.random() > 0.15 else 'r108_330'; NT += 1
         importar_obj(P, f'{RP}/{m_}/pieza.obj', (xx, 9.96 - rng.uniform(0, 0.08), zz), giro=rng.uniform(-14, 14) + (180 if rng.random() < 0.5 else 0), escala=rng.uniform(0.85, 1.05), prefijo='re4')
-for x, z, m_, e in ((4.5, -21.5, 'r108_344', 0.8), (-13.8, -26.0, 'r108_365', 0.85), (2.0, -30.0, 'r108_365', 0.9)):
+for x, z, m_, e in ((4.5, -21.5, 'r108_344', 0.8), (-13.8, -26.0, 'r108_365', 0.85)):
     importar_obj(P, f'{RP}/{m_}/pieza.obj', (x, 9.9, z), giro=rng.uniform(0, 360), escala=e, prefijo='re4')
 
 # ================= monumento del ángel sobre la bajada a la cripta
@@ -309,7 +305,7 @@ for x, z, m_, e in ((4.5, -21.5, 'r108_344', 0.8), (-13.8, -26.0, 'r108_365', 0.
 # se alza el monumento: basamento con la inscripción, dos columnas y un arco de medio punto, y dentro del arco el
 # mosaico del ángel, que sostiene el medallón con el hueco de la punta de flecha. La escalera pasa bajo el monumento
 # por una boca con dintel. La losa que cerraba el foso está apartada a un lado (la ruta queda abierta).
-mos = P.mat('mn_angel', f'{M}/angel_mosaico.png', OSC * 1.25)
+mos = P.mat('mn_angel_caido', f'{M}/angel_caido.png', OSC * 1.35)
 est = P.mat('es_piedra', f'{M}/estela_piedra.png', OSC * 1.1); med = P.mat('es_medallon', f'{M}/estela_medallon.png', OSC * 1.1)
 hue = P.mat('es_hueco', f'{M}/estela_hueco.png', OSC * 0.55); ins = P.mat('es_inscripcion', f'{M}/estela_inscripcion.png', OSC * 1.1)
 ZM = -28.20; ZB = -30.40; MX0, MX1 = -8.40, -4.80; MC_X = -6.545          # frente, fondo, lados y eje (centro de la escalera)
@@ -426,15 +422,25 @@ for x, z, nx, nz in ((-8.3, ZF - 0.02, 0, -1), (-4.9, GZ - 0.02, 0, -1), (-1.4, 
     LUZ.append(antorcha_re4(P, x, yb_ + 2.1, z, nx, nz, 2.2))
 LUZ.append(antorcha_re4(P, GA - 0.37, 12.1, ZV + 0.0, 0, -1, 2.0))
 
-# ---------------- cripta (y 0): arcos fajones, pilastras, sarcófagos, antorchas
-cr = P.mat('cr_piedra', f'{M}/cas_papel.png', OSC * 0.9); crb = P.mat('cr_sillar', f'{C}/r22a_01_071.png', OSC * 0.8)
-for xa in (-7.6, -5.0, -2.9, -1.2, 0.8, 2.6):
-    za, zb2 = -39.23, -43.83
-    if xa in (-2.9, -1.2): za = -39.23
+# ================= cripta (y 0): crematorio bajo el monumento
+# Bóveda de piedra con arcos fajones. Al fondo (muro este, x 3.6) el horno crematorio de mármol con su boca de fuego
+# y la campana, y a sus lados dos rejillas en el muro de las que sale fuego. En el muro norte, entre los arcos, las
+# cuatro estatuas de rostro liso donde irán las máscaras; en el sur, el ataúd de hierro colgado de cuatro cadenas
+# sobre el atril (el libro irá ahí). Todo diseño propio con piedra y mármol; el ataúd y las cadenas, modelados aquí.
+cr = P.mat('cr_piedra', f'{M}/cas_papel.png', OSC * 0.85); crb = P.mat('cr_sillar', f'{C}/r22a_01_071.png', OSC * 0.75)
+mar = P.mat('cr_marmol', f'{M}/marmol_vetas.png', OSC * 1.45); marn = P.mat('cr_marmol_osc', f'{M}/marmol_vetas.png', OSC * 0.8)
+hierro = P.mat('cr_hierro', f'{M}/hierro_remachado.png', OSC * 0.95); brasa = P.mat('cr_brasa', f'{C}/r22a_01_071.png', 1.0, ) 
+import PIL.Image as _I
+_b = np.asarray(_I.open(f'{C}/r22a_01_071.png').convert('RGB'), np.float32) / 255; _L = _b.mean(2, keepdims=True)
+_I.fromarray(np.clip(np.concatenate([_L * 330, _L * 110, _L * 30], 2), 0, 255).astype(np.uint8)).save(f'{P.out}/{brasa}.png')          # piedra al rojo
+negro = P.mat('cr_negro', f'{C}/r22a_01_071.png', 0.08)
+XN, XS = -39.23, -43.83          # muros norte y sur (z)
+XE = 3.62                       # muro del fondo (este)
+for xa in (-7.6, -5.0, -2.9, -1.2, 0.8, 2.6):          # arcos fajones apuntados sobre pilastras
+    za, zb2 = XN, XS
     for zz, sg in ((za, -1), (zb2, 1)):
         P.caja((xa - 0.22, 0.0, zz + (0 if sg > 0 else -0.25)), (xa + 0.22, 2.35, zz + (0.25 if sg > 0 else 0)), crb, 0.5)
-    # arco apuntado de piedra de za a zb2, intradós a 2.35..3.38
-    nseg = 12; zc = (za + zb2) / 2; hw = (za - zb2) / 2
+    nseg = 12
     for k in range(nseg):
         t0, t1 = k / nseg, (k + 1) / nseg
         def ptz(t): return zb2 + (za - zb2) * t
@@ -443,25 +449,128 @@ for xa in (-7.6, -5.0, -2.9, -1.2, 0.8, 2.6):
         for xx in (xa - 0.2, xa + 0.2):
             Q(crb, (xx, y0_, z0_), (xx, y1_, z1_), (xx, min(3.39, y1_ + 0.35), z1_), (xx, min(3.39, y0_ + 0.35), z0_), [[t0 * 3, 0], [t1 * 3, 0], [t1 * 3, .3], [t0 * 3, .3]])
         Q(crb, (xa - 0.2, y0_, z0_), (xa + 0.2, y0_, z0_), (xa + 0.2, y1_, z1_), (xa - 0.2, y1_, z1_), [[0, t0 * 3], [.4, t0 * 3], [.4, t1 * 3], [0, t1 * 3]])
-def sarcofago(cx, cz, giro=0):
-    g = giro; L, Wd, H = 2.05, 0.85, 0.80
-    dx, dz = (L / 2, Wd / 2) if g == 0 else (Wd / 2, L / 2)
-    P.caja((cx - dx - 0.06, 0.0, cz - dz - 0.06), (cx + dx + 0.06, 0.12, cz + dz + 0.06), crb, 0.5)
-    P.caja((cx - dx, 0.12, cz - dz), (cx + dx, H, cz + dz), cr, 0.5, m_frente=talla, frente='+z' if g == 0 else '+x', uv_frente=[[0, 0], [0, 1], [2.4, 1], [2.4, 0]])
-    P.caja((cx - dx - 0.05, H, cz - dz - 0.05), (cx + dx + 0.05, H + 0.08, cz + dz + 0.05), crb, 0.4)
-    P.caja((cx - dx + 0.06, H + 0.08, cz - dz + 0.06), (cx + dx - 0.06, H + 0.2, cz + dz - 0.06), crb, 0.4)
-    # cruz en relieve sobre la tapa
-    if g == 0:
-        P.caja((cx - dx + 0.25, H + 0.2, cz - 0.05), (cx + dx - 0.25, H + 0.24, cz + 0.05), crb, 0.3); P.caja((cx - dx + 0.55, H + 0.2, cz - 0.25), (cx - dx + 0.65, H + 0.24, cz + 0.25), crb, 0.3)
-    CAJAS.append((cx - dx - 0.06, cx + dx + 0.06, cz - dz - 0.06, cz + dz + 0.06, 0.0, H + 0.25))
-    return H + 0.2
-hs = sarcofago(-4.9, -43.3); LLAMAS.append(candelero_re4(P, -5.75, hs, -43.3, 0.35, P.mat('cr_cera', f'{U}/r112/r112_candl01.png')))
-hs = sarcofago(1.0, -43.3); LLAMAS.append(candelero_re4(P, 1.85, hs, -43.3, 0.35, P.mat('cr_cera', f'{U}/r112/r112_candl01.png')))
-for x, z, nx, nz in ((-4.0, -39.24, 0, -1), (1.6, -39.24, 0, -1), (-3.0, -43.82, 0, 1)):
+
+# ---- horno crematorio de mármol en el muro del fondo
+HZ = -41.53; HW = 0.85; HD = 0.95; HH = 1.45          # centro, medio ancho, fondo y alto del cuerpo del horno
+hx0 = XE - HD
+P.caja((hx0 - 0.06, 0.0, HZ - HW - 0.06), (XE, 0.14, HZ + HW + 0.06), marn, 0.6)          # zócalo
+for (z0_, z1_) in ((HZ - HW, HZ - 0.42), (HZ + 0.42, HZ + HW)):          # machones a los lados de la boca
+    P.caja((hx0, 0.14, z0_), (XE, HH, z1_), mar, 0.6)
+P.caja((hx0, 0.14, HZ - 0.42), (XE, 0.36, HZ + 0.42), mar, 0.6)          # solera bajo la boca
+# boca en arco: dintel con el medio punto recortado
+yb0, rb = 0.84, 0.42
+P.caja((hx0, yb0 + rb, HZ - 0.42), (XE, HH, HZ + 0.42), mar, 0.6, caras=['-x', '+y', '+x'])
+for k in range(12):
+    a0, a1 = np.pi * k / 12, np.pi * (k + 1) / 12
+    p0 = (HZ + rb * np.cos(a0), yb0 + rb * np.sin(a0)); p1 = (HZ + rb * np.cos(a1), yb0 + rb * np.sin(a1))
+    P.quad(mar, [(hx0, p0[1], p0[0]), (hx0, p1[1], p1[0]), (hx0, yb0 + rb, p1[0]), (hx0, yb0 + rb, p0[0])], [[p0[0] / 0.6, p0[1] / 0.6], [p1[0] / 0.6, p1[1] / 0.6], [p1[0] / 0.6, (yb0 + rb) / 0.6], [p0[0] / 0.6, (yb0 + rb) / 0.6]], dos=True)
+    P.quad(brasa, [(hx0, p0[1], p0[0]), (hx0, p1[1], p1[0]), (XE - 0.1, p1[1], p1[0]), (XE - 0.1, p0[1], p0[0])], [[0, k / 6], [0, (k + 1) / 6], [1, (k + 1) / 6], [1, k / 6]], dos=True)          # intradós al rojo
+for z_ in (HZ - rb, HZ + rb):
+    P.quad(brasa, [(hx0, 0.36, z_), (hx0, yb0, z_), (XE - 0.1, yb0, z_), (XE - 0.1, 0.36, z_)], [[0, 0], [0.5, 0], [0.5, 1], [0, 1]], dos=True)
+P.quad(brasa, [(hx0, 0.36, HZ - rb), (XE - 0.1, 0.36, HZ - rb), (XE - 0.1, 0.36, HZ + rb), (hx0, 0.36, HZ + rb)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)          # lecho de brasas
+P.quad(negro, [(XE - 0.1, 0.36, HZ - rb), (XE - 0.1, 0.36, HZ + rb), (XE - 0.1, yb0 + rb, HZ + rb), (XE - 0.1, yb0 + rb, HZ - rb)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)          # fondo hollinado
+for k in range(5):          # rejilla de hierro en la boca
+    zg = HZ - rb + 0.14 + k * (2 * rb - 0.28) / 4
+    P.caja((hx0 - 0.03, 0.36, zg - 0.012), (hx0 - 0.005, yb0 + rb * np.sqrt(max(0, 1 - ((zg - HZ) / rb) ** 2)) - 0.02, zg + 0.012), hierro, 0.2)
+P.caja((hx0 - 0.08, HH, HZ - HW - 0.08), (XE, HH + 0.12, HZ + HW + 0.08), marn, 0.5)          # cornisa del horno
+# campana de humos hasta la bóveda (prisma que se estrecha)
+yc0, yc1 = HH + 0.12, 3.39; w0, w1 = HW + 0.02, 0.38; d0, d1 = HD, 0.45
+for k_, (za_, zb_) in enumerate(((HZ - w0, HZ - w1), (HZ + w0, HZ + w1))):
+    P.quad(cr, [(XE - d0, yc0, za_), (XE, yc0, za_), (XE, yc1, zb_), (XE - d1, yc1, zb_)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+P.quad(cr, [(XE - d0, yc0, HZ - w0), (XE - d0, yc0, HZ + w0), (XE - d1, yc1, HZ + w1), (XE - d1, yc1, HZ - w1)], [[0, 0], [1.4, 0], [1.4, 1.6], [0, 1.6]], dos=True)
+P.caja((XE - d0 - 0.04, yc0 + 0.35, HZ - w0 + 0.03), (XE - d0 + 0.0, yc0 + 0.47, HZ + w0 - 0.03), marn, 0.4)          # moldura de la campana
+LLAMAS.append([XE - 0.45, 0.4, HZ - 0.12]); LLAMAS.append([XE - 0.45, 0.4, HZ + 0.15])
+LUZ.append([hx0 - 0.4, 0.9, HZ])
+CAJAS.append((hx0 - 0.1, XE, HZ - HW - 0.1, HZ + HW + 0.1, 0.0, HH + 0.15))
+# rejillas de fuego en el muro del fondo, a los lados del horno
+for zc_ in (HZ - 1.55, HZ + 1.45):
+    P.caja((XE - 0.12, 0.42, zc_ - 0.38), (XE, 0.52, zc_ + 0.38), marn, 0.4)
+    P.caja((XE - 0.12, 0.86, zc_ - 0.38), (XE, 0.96, zc_ + 0.38), marn, 0.4)
+    P.quad(brasa, [(XE - 0.02, 0.52, zc_ - 0.34), (XE - 0.02, 0.52, zc_ + 0.34), (XE - 0.02, 0.86, zc_ + 0.34), (XE - 0.02, 0.86, zc_ - 0.34)], [[0, 0], [1, 0], [1, 0.5], [0, 0.5]], dos=True)
+    for k in range(7):
+        zg = zc_ - 0.33 + k * 0.11
+        P.caja((XE - 0.1, 0.52, zg - 0.01), (XE - 0.08, 0.86, zg + 0.01), hierro, 0.2)
+    LLAMAS.append([XE - 0.15, 0.62, zc_])
+    LUZ.append([XE - 0.6, 1.0, zc_])
+
+# ---- las cuatro estatuas de las máscaras, en el muro norte entre los arcos: plinto con número y busto de rostro liso
+ROM = ['I', 'II', 'III', 'IV']
+pl_tex = P.mat('cr_placa', f'{M}/estela_inscripcion.png', OSC * 0.9)
+for k, xe in enumerate((-3.95, -2.05, -0.2, 1.7)):
+    ze = XN - 0.42          # el busto mira al sur (hacia la sala)
+    P.caja((xe - 0.3, 0.0, XN - 0.62), (xe + 0.3, 0.12, XN), marn, 0.5)
+    P.caja((xe - 0.25, 0.12, XN - 0.55), (xe + 0.25, 1.05, XN), mar, 0.5)
+    P.caja((xe - 0.29, 1.05, XN - 0.6), (xe + 0.29, 1.13, XN), marn, 0.4)
+    for j_ in range(len(ROM[k])):          # número romano en relieve en el frente del plinto
+        xr = xe + (j_ - (len(ROM[k]) - 1) / 2) * 0.07 if ROM[k] != 'IV' else xe + (-0.05 if j_ == 0 else 0.04)
+        if ROM[k] == 'IV' and j_ == 1:
+            P.quad(marn, [(xr - 0.045, 0.82, XN - 0.556), (xr - 0.005, 0.82, XN - 0.556), (xr + 0.045, 0.62, XN - 0.556), (xr + 0.005, 0.62, XN - 0.556)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+            P.quad(marn, [(xr + 0.005, 0.82, XN - 0.556), (xr + 0.045, 0.82, XN - 0.556), (xr - 0.005, 0.62, XN - 0.556), (xr - 0.045, 0.62, XN - 0.556)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+        else:
+            P.caja((xr - 0.014, 0.62, XN - 0.565), (xr + 0.014, 0.82, XN - 0.55), marn, 0.2)
+    # busto: hombros, pecho, cuello y cabeza ovalada sin rasgos (la máscara pone la cara)
+    # pecho y hombros: dos volúmenes (busto ancho, no un peón), cuello y cabeza con mentón
+    P.caja((xe - 0.27, 1.13, ze - 0.13), (xe + 0.27, 1.22, ze + 0.13), mar, 0.4)
+    P.torneado((xe - 0.15, 1.22, ze), 0.24, [(0, 0.13), (0.5, 0.13), (0.85, 0.1), (1, 0.04)], mar, lados=10)
+    P.torneado((xe + 0.15, 1.22, ze), 0.24, [(0, 0.13), (0.5, 0.13), (0.85, 0.1), (1, 0.04)], mar, lados=10)
+    P.torneado((xe, 1.22, ze), 0.33, [(0, 0.17), (0.4, 0.16), (0.8, 0.12), (1, 0.07)], mar, lados=12)
+    P.torneado((xe, 1.52, ze), 0.12, [(0, 0.065), (1, 0.06)], mar, lados=10)
+    P.torneado((xe, 1.62, ze), 0.31, [(0, 0.05), (0.1, 0.085), (0.3, 0.112), (0.55, 0.118), (0.8, 0.1), (0.94, 0.055), (1, 0.0)], mar, lados=14)
+    P.caja((xe - 0.075, 1.70, ze + 0.095), (xe + 0.075, 1.86, ze + 0.118), marn, 0.3)          # óvalo rehundido del rostro (donde encaja la máscara)
+    CAJAS.append((xe - 0.32, xe + 0.32, XN - 0.64, XN, 0.0, 1.95))
+    LUZ.append([xe, 2.4, XN - 1.0]) if k in (0, 3) else None
+
+# ---- el ataúd de hierro colgado de cuatro cadenas sobre el atril, en el lado sur
+AX_, AZ_ = -1.05, -42.85; AL, AW, AH = 2.05, 0.72, 0.62; AY0 = 1.95          # centro, largo (x), ancho, alto y base
+def ataud(cx, cz, y0):
+    """ataúd de seis lados (más ancho a los hombros), de hierro remachado, con tapa a dos aguas y cruz"""
+    zs = np.array([[-AL / 2, -AW * 0.32], [-AL / 2 + 0.55, -AW / 2], [AL / 2, -AW * 0.36], [AL / 2, AW * 0.36], [-AL / 2 + 0.55, AW / 2], [-AL / 2, AW * 0.32]])
+    pts = [(cx + a, cz + b) for a, b in zs]
+    for i in range(6):
+        a, b = pts[i], pts[(i + 1) % 6]; L = np.hypot(b[0] - a[0], b[1] - a[1])
+        P.quad(hierro, [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y0 + AH, b[1]), (a[0], y0 + AH, a[1])], [[0, 0], [L / 0.6, 0], [L / 0.6, AH / 0.6], [0, AH / 0.6]], dos=True)
+        for yb in (y0 + 0.06, y0 + AH - 0.06):          # flejes
+            P.quad(negro, [(a[0], yb - 0.02, a[1]), (b[0], yb - 0.02, b[1]), (b[0], yb + 0.02, b[1]), (a[0], yb + 0.02, a[1])], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+    c_ = (cx - 0.0, cz)
+    for i in range(1, 5):          # fondo
+        P.tri(hierro, [(pts[0][0], y0, pts[0][1]), (pts[i][0], y0, pts[i][1]), (pts[i + 1][0], y0, pts[i + 1][1])], [[0, 0], [1, 0], [1, 1]], dos=True)
+    yt = y0 + AH + 0.12          # tapa a dos aguas: cumbrera sobre el eje
+    for i in range(6):
+        a, b = pts[i], pts[(i + 1) % 6]
+        ca = (cx + (a[0] - cx) * 0.25, cz); cb = (cx + (b[0] - cx) * 0.25, cz)
+        P.quad(hierro, [(a[0], y0 + AH, a[1]), (b[0], y0 + AH, b[1]), (cb[0], yt, cb[1]), (ca[0], yt, ca[1])], [[0, 0], [1, 0], [1, 0.4], [0, 0.4]], dos=True)
+    P.caja((cx - 0.55, yt - 0.01, cz - 0.03), (cx + 0.6, yt + 0.04, cz + 0.03), negro, 0.2); P.caja((cx - 0.3, yt - 0.01, cz - 0.2), (cx - 0.22, yt + 0.04, cz + 0.2), negro, 0.2)
+    return pts
+pts_a = ataud(AX_, AZ_, AY0)
+def cadena(a, b, esl=0.085):
+    """cadena de eslabones ovalados alternos de a a b"""
+    a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); u = (b - a) / L
+    v1 = np.cross(u, [0, 0, 1.0]); v1 = v1 / (np.linalg.norm(v1) + 1e-9) if np.linalg.norm(v1) > 1e-3 else np.array([1.0, 0, 0]); v2 = np.cross(u, v1)
+    n_ = int(L / (esl * 0.78))
+    for k in range(n_):
+        c = a + u * (k + 0.5) * L / n_; w = v1 if k % 2 == 0 else v2
+        ring = [c + u * esl / 2 * np.cos(t) + w * esl * 0.32 * np.sin(t) for t in np.linspace(0, 2 * np.pi, 9)]
+        for i in range(8):
+            p0, p1 = ring[i], ring[i + 1]; o0 = p0 + np.cross(w, u) * 0.012; o1 = p1 + np.cross(w, u) * 0.012
+            P.quad(hierro, [tuple(p0), tuple(p1), tuple(o1), tuple(o0)], [[0, 0], [1, 0], [1, 0.1], [0, 0.1]], dos=True)
+ytecho = 3.36
+for i, (dx, dz) in enumerate(((-AL / 2 + 0.25, -AW * 0.34), (AL / 2 - 0.2, -AW * 0.3), (AL / 2 - 0.2, AW * 0.3), (-AL / 2 + 0.25, AW * 0.34))):
+    a = (AX_ + dx, AY0 + AH * 0.85, AZ_ + dz); b = (AX_ + dx * 1.25, ytecho, AZ_ + dz * 1.6)
+    P.caja((a[0] - 0.04, a[1] - 0.04, a[2] - 0.04), (a[0] + 0.04, a[1] + 0.06, a[2] + 0.04), negro, 0.2)          # argolla
+    cadena(a, b)
+    P.caja((b[0] - 0.08, ytecho - 0.03, b[2] - 0.08), (b[0] + 0.08, ytecho + 0.04, b[2] + 0.08), hierro, 0.2)          # anclaje en la bóveda
+# atril de piedra bajo el ataúd (el libro irá aquí)
+P.caja((AX_ - 0.3, 0.0, AZ_ - 0.25), (AX_ + 0.3, 0.1, AZ_ + 0.25), marn, 0.4)
+P.torneado((AX_, 0.1, AZ_), 0.82, [(0, 0.16), (0.1, 0.11), (0.5, 0.09), (0.85, 0.11), (1, 0.16)], mar, lados=10)
+P.quad(marn, [(AX_ - 0.26, 0.92, AZ_ - 0.2), (AX_ + 0.26, 0.92, AZ_ - 0.2), (AX_ + 0.26, 1.04, AZ_ + 0.2), (AX_ - 0.26, 1.04, AZ_ + 0.2)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+CAJAS.append((AX_ - AL / 2 - 0.05, AX_ + AL / 2 + 0.05, AZ_ - AW / 2 - 0.05, AZ_ + AW / 2 + 0.05, 0.0, AY0 + AH + 0.2))
+LUZ.append([AX_, 2.9, AZ_ + 0.9])
+# antorchas en los muros y a media bajada
+for x, z, nx, nz in ((-5.95, XN, 0, -1), (-6.9, XS, 0, 1), (2.9, XS, 0, 1)):
     LUZ.append(antorcha_re4(P, x, 1.9, z, nx, nz, 2.0))
 LUZ.append(antorcha_re4(P, -6.1, ys(-6.1, -32.0, 5) + 2.0, -32.0, -1, 0, 2.0))          # a media bajada
 
 print('verjas', NV[0], 'tumbas', NT)
 P.escribir('piezas')
-json.dump({'intensidad': 0.4, 'apliques': LUZ, 'lamparas': [], 'llamas': LLAMAS}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))
+json.dump({'intensidad': 0.32, 'apliques': LUZ, 'lamparas': [], 'llamas': LLAMAS}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))
 json.dump(CAJAS, open(f'{sys.argv[1]}/cajas_colision.json', 'w'))

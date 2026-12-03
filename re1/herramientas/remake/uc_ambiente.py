@@ -47,7 +47,7 @@ def luz(base, tipo, id_, mask, pos, radio, col, inten, padre, no, flick=0):
         l[0x6C:0x70] = bytes(col); l[0x70] = flick & 0xFF
     return bytes(l)
 
-def ambiente(rid_orig, llamas, lamparas, horneada=False, intensidad=1.0):
+def ambiente(rid_orig, llamas, lamparas, horneada=False, intensidad=1.0, niebla=None):
     """rid_orig: nombre de la sala original de RE4 (rNNN) cuyo LIT sirve de base"""
     lits = sorted(glob.glob(f'{SCAN}/{rid_orig}/*_LIT.bin'))
     d = open(lits[0], 'rb').read()
@@ -59,6 +59,8 @@ def ambiente(rid_orig, llamas, lamparas, horneada=False, intensidad=1.0):
     env[0xFC:0x100] = bytes((0x3C, 0x38, 0x36, 0x80))               # ambiente de personajes (se ve a Leon)
     if horneada:                                                     # texturas con la luz ya pintada (fondos del REmake): que se vean tal cual
         env[0:4] = bytes((0x60, 0x5E, 0x5C, 0x80)); struct.pack_into('>2f', env, 0x0C, 3500.0, 20000.0)
+    if niebla:                                                       # exteriores: niebla propia (inicio, fin en mm, color RGB)
+        struct.pack_into('>2f', env, 0x0C, float(niebla[0]), float(niebla[1])); env[0x14:0x18] = bytes((*niebla[2], 0x80))
     luces = []
     # luces de Leon de la sala original, más tenues
     leon = [l for l in cuts[0][1] if l[0x1C] == 1 and struct.unpack('>I', l[0x20:0x24])[0] == 0]

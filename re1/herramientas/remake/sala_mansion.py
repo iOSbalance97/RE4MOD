@@ -46,6 +46,21 @@ MJ, MD = 'cas_marco_jamba', 'cas_marco_dintel'
 for _n, _f in ((MJ, 'marco_perfil'), (MD, 'marco_cornisa')):
     _im = np.asarray(Image.open(f'/home/claude/uc/m/re5/{_f}.png').convert('RGB'), np.float32) * OSC
     Image.fromarray(np.clip(_im, 0, 255).astype(np.uint8)).save(f'{out}/{_n}.png')
+# marco de piedra tallada (exteriores): la misma talla continua, en el tono de la piedra de la sala
+if os.environ.get('MARCO_PIEDRA') == '1':
+    _st = np.asarray(Image.open(f'{CAS}/{TEX["listel"]}.png').convert('RGB'), np.float32).reshape(-1, 3).mean(0) * OSC * 0.62
+    for _n in (MJ, MD):
+        _im = np.asarray(Image.open(f'{out}/{_n}.png').convert('RGB'), np.float32); _L = _im.mean(2, keepdims=True)
+        _im = _L / max(_L.mean(), 1) * _st
+        Image.fromarray(np.clip(_im, 0, 255).astype(np.uint8)).save(f'{out}/{_n}.png')
+    _pf = f'{out}/{TEX["puerta"]}.png'; _pu = np.asarray(Image.open(_pf).convert('RGB'), np.float32) * float(os.environ.get('PUERTA_OSC', 0.6))
+    Image.fromarray(np.clip(_pu, 0, 255).astype(np.uint8)).save(_pf)
+# la hoja de la puerta, del mismo tono que el marco (si no, en unas salas la hoja salía más clara que el marco)
+if os.environ.get('PUERTA_COMO_MARCO', '1') == '1' and os.environ.get('MARCO_PIEDRA') != '1':
+    _mj = np.asarray(Image.open(f'{out}/{MJ}.png').convert('RGB'), np.float32).reshape(-1, 3).mean(0)
+    _pf = f'{out}/{TEX["puerta"]}.png'; _pu = np.asarray(Image.open(_pf).convert('RGB'), np.float32)
+    _pu = _pu * (_mj / np.maximum(_pu.reshape(-1, 3).mean(0), 1))
+    Image.fromarray(np.clip(_pu, 0, 255).astype(np.uint8)).save(_pf)
 def marco_puerta(P, W_, H_, w=0.14, cf=0.08, cr=0.03, c0=0.006):
     """marco propio de una puerta: arquitrabe a inglete con el perfil continuo (u: de fuera a dentro igual en jambas y
     cabezal, así las molduras casan en el inglete; v: longitud a lo largo del eje del marco, un único recorrido de lado a

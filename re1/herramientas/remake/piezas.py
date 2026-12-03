@@ -135,13 +135,19 @@ class Piezas:
         w, h = ancho / 2, alto / 2
         self.quad(m_lienzo, [P(-w, -h, hondo), P(w, -h, hondo), P(w, h, hondo), P(-w, h, hondo)][::-1] if False else [P(w, -h, hondo), P(-w, -h, hondo), P(-w, h, hondo), P(w, h, hondo)], [[1, 0], [0, 0], [0, 1], [1, 1]])
         W, H = w + marco, h + marco
-        for (u0, v0, u1, v1) in ((-W, -H, W, -h), (-W, h, W, H), (-W, -h, -w, h), (w, -h, W, h)):
-            q = [P(u1, v0, hondo + 0.02), P(u0, v0, hondo + 0.02), P(u0, v1, hondo + 0.02), P(u1, v1, hondo + 0.02)]
-            self.quad(m_marco, q, [[0, 0], [1, 0], [1, 1], [0, 1]])
-        for (u0, v0, u1, v1) in ((-W, -H, W, -H), (-W, H, W, H)):          # cantos
-            self.quad(m_marco, [P(u0, v0, 0), P(u1, v0, 0), P(u1, v0, hondo + 0.02), P(u0, v0, hondo + 0.02)], [[0, 0], [1, 0], [1, 0.2], [0, 0.2]], dos=True)
-        for u_ in (-W, W):
-            self.quad(m_marco, [P(u_, -H, 0), P(u_, H, 0), P(u_, H, hondo + 0.02), P(u_, -H, hondo + 0.02)], [[0, 0], [1, 0], [1, 0.2], [0, 0.2]], dos=True)
+        # moldura dorada a inglete, con la tira sin costura (tex/marco_cuadro.py): u de fuera (0) a dentro (1), v a lo largo
+        mt = self.mat(m_marco + '_tira', '/home/claude/uc/m/re5/marco_cuadro_tira.png', 1.0) if not m_marco.endswith('_tira') else m_marco
+        per = marco * (256 / 64) * (30 / 34)          # largo de una repetición de la tira en metros
+        z_ = hondo + 0.02
+        lados = (((-W, -H), (W, -H), (w, -h), (-w, -h)), ((W, -H), (W, H), (w, h), (w, -h)), ((W, H), (-W, H), (-w, h), (w, h)), ((-W, H), (-W, -H), (-w, -h), (-w, h)))
+        for (o0, o1, i1, i0) in lados:
+            L = np.hypot(o1[0] - o0[0], o1[1] - o0[1]); d = np.array([o1[0] - o0[0], o1[1] - o0[1]]) / L
+            s_ = lambda p_: (np.array(p_) - np.array(o0)) @ d / per
+            self.quad(mt, [P(*o0, z_), P(*o1, z_), P(*i1, z_), P(*i0, z_)], [[0, s_(o0)], [0, s_(o1)], [1, s_(i1)], [1, s_(i0)]], dos=True)
+            # canto exterior
+            self.quad(mt, [P(*o0, 0), P(*o1, 0), P(*o1, z_), P(*o0, z_)], [[0, s_(o0)], [0, s_(o1)], [0.12, s_(o1)], [0.12, s_(o0)]], dos=True)
+            # canto interior (bisel hacia el lienzo)
+            self.quad(mt, [P(*i0, hondo), P(*i1, hondo), P(*i1, z_), P(*i0, z_)], [[0.9, s_(i0)], [0.9, s_(i1)], [1, s_(i1)], [1, s_(i0)]], dos=True)
 
     def escribir(self, nombre='piezas'):
         with open(f'{self.out}/{nombre}.mtl', 'w') as fm:

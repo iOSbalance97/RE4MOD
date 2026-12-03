@@ -27,5 +27,5 @@ r = sys.argv[1]; p = json.load(open(f'/home/claude/re1gc/modelos/piezas_{r}/luce
 json.dump({'fuentes': p.get('apliques', []) + p.get('lamparas', []), 'llamas': p.get('llamas', []), 'intensidad': p.get('intensidad', 1.0)}, open(f'/home/claude/re1gc/salas4/{r}/luces.json', 'w'))
 P
 cp ../salas4/$r/luces.json ../salas_man/$r/luces.json
-rm -rf ../re4/re_${r}_s4; timeout 1500 python3 /home/claude/tools/re4room.py ../salas_man/$r/sala.obj ../re4/re_${r}_s4/mod --tex-max 1024 > ../salas_man/$r.room.log 2>&1 || { echo "$r ERROR re4room"; exit 1; }
+rm -rf ../re4/re_${r}_s4; timeout 1500 python3 /home/claude/tools/re4room.py ../salas_man/$r/sala.obj ../re4/re_${r}_s4/mod --tex-max ${TEXMAX:-1024} > ../salas_man/$r.room.log 2>&1 || { echo "$r ERROR re4room"; exit 1; }
 echo "$r: $(tail -1 /tmp/man_$r.log) | $(grep -o 'SMD total.*' ../salas_man/$r.room.log)"

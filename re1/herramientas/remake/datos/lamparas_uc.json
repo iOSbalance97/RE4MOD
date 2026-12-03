@@ -1,0 +1,341 @@
+{
+ "r105": {
+  "mat": "syokudai|dentou1b|Chandelier05|EO_light07|EO_light08",
+  "mat_extra": "taper01|kinzoku|mat2|knob02|cas_laton",
+  "min_tri": 30,
+  "forzar": [
+   {
+    "c": [
+     -9.13,
+     0.08
+    ],
+    "tipo": "nada"
+   }
+  ]
+ },
+ "r202": {
+  "mat": "syokudai|dentou1b|Chandelier05|EO_light07|EO_light08",
+  "mat_extra": "taper01|kinzoku|mat2|knob02|cas_laton",
+  "min_tri": 30,
+  "forzar": [
+   {
+    "c": [
+     -9.35,
+     -0.05
+    ],
+    "tipo": "nada"
+   }
+  ],
+  "d_pared": 0.55
+ },
+ "r106": {
+  "mat": "candlestand|Chandelier06|lantan01|yg_light0",
+  "mat_extra": "flame",
+  "min_tri": 30,
+  "forzar": [
+   {
+    "c": [
+     1.9,
+     -0.71
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     -1.75,
+     -0.6
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     3.76,
+     -5.66
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     -3.74,
+     -5.5
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     1.38,
+     -4.92
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     -1.36,
+     -4.92
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     0.65,
+     -4.76
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     -0.64,
+     -4.76
+    ],
+    "tipo": "nada"
+   },
+   {
+    "c": [
+     2.25,
+     8.46
+    ],
+    "tipo": "aplique"
+   },
+   {
+    "c": [
+     -2.25,
+     8.46
+    ],
+    "tipo": "aplique"
+   },
+   {
+    "c": [
+     5.96,
+     -1.42
+    ],
+    "tipo": "aplique"
+   },
+   {
+    "c": [
+     -6.13,
+     -0.01
+    ],
+    "tipo": "candelero"
+   },
+   {
+    "c": [
+     6.15,
+     1.47
+    ],
+    "tipo": "candelero"
+   },
+   {
+    "c": [
+     -6.13,
+     4.5
+    ],
+    "tipo": "candelero"
+   },
+   {
+    "c": [
+     5.96,
+     1.99
+    ],
+    "tipo": "candelero"
+   }
+  ]
+ },
+ "r101": {
+  "mat": "candlestand|Chandelier01",
+  "mat_extra": "flame|taper",
+  "min_tri": 30,
+  "forzar": [
+   {
+    "c": [
+     -1.02,
+     -0.92
+    ],
+    "tipo": "aplique"
+   },
+   {
+    "c": [
+     2.86,
+     4.97
+    ],
+    "tipo": "aplique"
+   },
+   {
+    "c": [
+     -1.06,
+     3.41
+    ],
+    "tipo": "aplique"
+   },
+   {
+    "c": [
+     2.24,
+     0.6
+    ],
+    "tipo": "aplique"
+   }
+  ]
+ },
+ "r103": {
+  "mat": "r100_light",
+  "min_tri": 30
+ },
+ "r109": {
+  "mat": "r105_light",
+  "min_tri": 30
+ },
+ "r10a": {
+  "mat": "r106_alfa_lamp",
+  "min_tri": 30,
+  "forzar": [
+   {
+    "c": [
+     -3.52,
+     -4.54
+    ],
+    "tipo": "aplique"
+   }
+  ]
+ },
+ "r204": {
+  "mat": "r108_light0",
+  "min_tri": 30,
+  "forzar": [
+   {
+    "c": [
+     -3.66,
+     5.75
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     -3.09,
+     4.46
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     -2.07,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     -1.49,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     -0.9,
+     4.19
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     -0.9,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     -0.31,
+     4.19
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     -0.31,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     0.52,
+     4.19
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     0.52,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     1.59,
+     4.19
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     1.59,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     2.66,
+     4.19
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     2.66,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     3.72,
+     4.19
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   },
+   {
+    "c": [
+     3.72,
+     6.02
+    ],
+    "tipo": "nada",
+    "r": 0.25
+   }
+  ]
+ },
+ "r205": {
+  "mat": "r109_alfa_light_lamp|r109_alfa01_light_nejiri",
+  "min_tri": 30
+ },
+ "r207": {
+  "mat": "st_107light_a",
+  "min_tri": 30
+ }
+}
