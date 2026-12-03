@@ -17,3 +17,16 @@ Los parches que llevan contenido del REmake NO se suben a este repositorio públ
   yeso, papel pintado, techo, suelos), elegidas por píxel con el corte del zócalo detectado por altura.
   La densidad depende de la cercanía a donde se camina (en escalones). Lámparas: zonas brillantes de los fondos.
 - montar_remake.py usa re4/re_{r}_uc, si no re4/re_{r}_s4, con sus luces (salas_uc5 o salas4/{r}/luces.json).
+
+## H58: rematado del cementerio y pasillo de los cuadros
+- Lluvia en r10b solo fuera: se vuelve a clonar la tormenta de r111, pero `eff_fuera()` hunde (y -60 m) los registros
+  de efectos del bloque 9 de su EFF que caen dentro de la cripta (árboles y humo que salían allí).
+- r106: el cuadro-puerta sin entablamento de madera; la hoja de la puerta va dibujada en el lienzo
+  (`tex/puerta_en_cuadro.py`: junta, bisagras y pomo) y encima, el paño de mármol tallado de lado a lado.
+- Balaustrada: caliza envejecida propia (`tex/piedra_balaustrada.py`) y balaustres de 8 lados.
+- Mural del querubín: contario en el listel, filetes incisos, rosetas, guirnalda, churretes, liquen y grietas.
+- Cripta: las cuatro caras en el tramo recto del muro oeste (antes dos caían detrás del chaflán), más pequeñas;
+  fuego real del motor en el horno y las rejillas; el ataúd cuelga libre (sin atril) y lleva más detalle.
+- r117 (pasillo en U de los cuadros): `piezas_r117.py` + `datos/man_r117.env`, texturas `tex/galeria_tex.py`.
+  Los ocho cuadros son de diseño propio (`tex/cuadros_galeria.py`): las edades de la vida en el orden del recorrido,
+  con placa e interruptor, y cuervos en las tuberías. El paso al jardín de las máscaras (r10b) queda cerrado.

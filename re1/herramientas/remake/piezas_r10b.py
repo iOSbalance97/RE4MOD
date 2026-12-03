@@ -73,7 +73,8 @@ for (a, b), nrm in SEG.items():
 
 # ================= jardín abierto: la mansión detrás, escalera de jardín con balaustrada, jardín de la máscara
 hierro_f = P.mat('pt_forja', f'{M}/hierro_remachado.png', OSC * 0.6); negro = P.mat('cr_negro', f'{C}/r22a_01_071.png', 0.08)
-balaus = P.mat('pt_balaustre', f'{M}/cas_listel.png', OSC * 0.72); albb = P.mat('pt_albardilla_bal', f'{M}/cas_listel.png', OSC * 0.78)
+# balaustrada en caliza envejecida (tex/piedra_balaustrada.py: grano, churretes de lluvia, musgo, liquen, grietas)
+balaus = P.mat('pt_balaustre', f'{M}/piedra_balaustrada.png', OSC * 0.83); albb = piedra_bal = balaus          # una sola textura (memoria)
 losas = P.mat('pt_losas', f'{M}/cas_suelo.png', OSC * 0.9)
 tapia = P.mat('pt_tapiado', f'{M}/cas_zocalo.png', OSC * 0.75)
 def walk(x, z):
@@ -112,7 +113,7 @@ def balaustrada(a, b, lado_paso, suelo_fuera=9.95, machon_ini=True, machon_fin=T
         oa, ob = A - nrm * 0.13, B - nrm * 0.13          # muro de contención por la cara de fuera
         Q(zoc, (oa[0], suelo_fuera, oa[1]), (ob[0], suelo_fuera, ob[1]), (ob[0], hB + 0.16, ob[1]), (oa[0], hA + 0.16, oa[1]),
           [[k * L / n_ / 0.95, suelo_fuera / 0.95], [(k + 1) * L / n_ / 0.95, suelo_fuera / 0.95], [(k + 1) * L / n_ / 0.95, (hB + 0.16) / 0.95], [k * L / n_ / 0.95, (hA + 0.16) / 0.95]])
-        prisma_tramo(piedra, A, B, nrm, hA, hB, 0.0, 0.16, 0.26)          # pretil
+        prisma_tramo(piedra_bal, A, B, nrm, hA, hB, 0.0, 0.16, 0.26)          # pretil
         # pasamanos moldurado: filete, toro (bocel), escocia y tapa con goterón, a lo largo de la pendiente
         prisma_tramo(albb, A, B, nrm, hA, hB, alto - 0.16, alto - 0.13, 0.24)
         prisma_tramo(albb, A, B, nrm, hA, hB, alto - 0.13, alto - 0.07, 0.34)
@@ -122,7 +123,7 @@ def balaustrada(a, b, lado_paso, suelo_fuera=9.95, machon_ini=True, machon_fin=T
         nb = max(1, int(round(np.linalg.norm(B - A) / 0.24)))
         for j in range(nb):
             f = (j + 0.5) / nb; c = A + (B - A) * f; yy = hA + (hB - hA) * f
-            P.torneado((c[0], yy + 0.16, c[1]), alto - 0.28, [(0, 0.05), (0.10, 0.036), (0.32, 0.072), (0.62, 0.045), (0.85, 0.03), (1, 0.05)], balaus, lados=4, uv=(1, 1))
+            P.torneado((c[0], yy + 0.16, c[1]), alto - 0.28, [(0, 0.05), (0.10, 0.036), (0.32, 0.072), (0.62, 0.045), (0.85, 0.03), (1, 0.05)], balaus, lados=8, uv=(1, 1))
     # machones en los extremos y cada ~2.4 m, con bola de remate
     nm = int(L / 2.4)
     idx = sorted(set(([0] if machon_ini else []) + ([n_] if machon_fin else []) + [int(round(n_ * q / (nm + 1))) for q in range(1, nm + 1)]))
@@ -132,7 +133,7 @@ def balaustrada(a, b, lado_paso, suelo_fuera=9.95, machon_ini=True, machon_fin=T
         yt_ = h + alto + 0.12
         P.caja((c[0] - 0.21, suelo_fuera, c[1] - 0.21), (c[0] + 0.21, h + 0.14, c[1] + 0.21), albb, 0.4)
         P.caja((c[0] - 0.185, h + 0.14, c[1] - 0.185), (c[0] + 0.185, h + 0.2, c[1] + 0.185), albb, 0.4)
-        P.caja((c[0] - 0.17, h + 0.2, c[1] - 0.17), (c[0] + 0.17, yt_, c[1] + 0.17), piedra, 0.5)
+        P.caja((c[0] - 0.17, h + 0.2, c[1] - 0.17), (c[0] + 0.17, yt_, c[1] + 0.17), piedra_bal, 0.5)
         for dx_, dz_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):          # paneles rehundidos (marco en relieve)
             px_, pz_ = c[0] + dx_ * 0.172, c[1] + dz_ * 0.172; tx_, tz_ = -dz_ * 0.11, dx_ * 0.11
             for (a0, a1, b0, b1) in ((-1, 1, 0.3, 0.33), (-1, 1, alto - 0.05, alto - 0.02)):
@@ -689,7 +690,7 @@ for xa_, xb_ in ((HX - w0, HX - w1), (HX + w0, HX + w1)):
     P.quad(cr, [(xa_, yc0, XS + d0), (xa_, yc0, XS), (xb_, yc1, XS), (xb_, yc1, XS + d1)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
 P.quad(cr, [(HX - w0, yc0, XS + d0), (HX + w0, yc0, XS + d0), (HX + w1, yc1, XS + d1), (HX - w1, yc1, XS + d1)], [[0, 0], [1.4, 0], [1.4, 1.6], [0, 1.6]], dos=True)
 P.caja((HX - w0 + 0.03, yc0 + 0.35, XS + d0 - 0.0), (HX + w0 - 0.03, yc0 + 0.47, XS + d0 + 0.04), marn, 0.4)
-for dx in (-0.16, 0.05, 0.2): llama(HX + dx, 0.36, XS + 0.45, h=0.42 + 0.08 * (dx == 0.05), w=0.26)
+for dx in (-0.17, 0.0, 0.17): LLAMAS.append([HX + dx, 0.40, XS + 0.45])          # fuego real del motor dentro del horno
 LUZ.append([HX, 0.9, hz0 + 0.5]); LUZ.append([HX, 0.6, hz0 + 0.3])
 CAJAS.append((HX - HW - 0.1, HX + HW + 0.1, XS, hz0 + 0.1, 0.0, HH + 0.15))
 # rejillas de fuego en el mismo muro, a los lados del horno (entre las pilastras)
@@ -700,14 +701,15 @@ for xc_ in (-8.25, -3.95):
     for k in range(7):
         xg = xc_ - 0.33 + k * 0.11
         P.caja((xg - 0.01, 0.52, XS + 0.08), (xg + 0.01, 0.86, XS + 0.1), hierro, 0.2)
-    for dx in (-0.18, 0.0, 0.18): llama(xc_ + dx, 0.53, XS + 0.06, h=0.3, w=0.16)
+    for dx in (-0.2, 0.2): LLAMAS.append([xc_ + dx, 0.56, XS + 0.07])
     LUZ.append([xc_, 1.0, XS + 0.6])
 
 # ---- las cuatro caras de piedra de las máscaras: a la izquierda al bajar (muro oeste), empotradas en el muro y
 # mirando a la sala (+x). Cada una con el hueco de lo que le falta a su máscara: sin ojos, sin nariz, sin boca y sin
 # nada (la cara arrancada). Malla desplazada con el mapa de alturas del relieve (tex/relieve.py), diseño propio.
 XW = -9.45
-def cara_muro(zc, yc, falta, ancho=0.56, alto=0.8, saliente=0.16, relieve=0.09, nu=22, nv=30):
+def cara_muro(zc, yc, falta, ancho=0.56, alto=0.8, saliente=0.16, relieve=0.09, nu=22, nv=30, xw=None):
+    XW_ = XW if xw is None else xw
     Hm = np.load(f'{M}/rostro_{falta}_h.npy'); hh, ww = Hm.shape          # las caras de la imagen de referencia (tex/desde_referencias.py)
     rm = P.mat(f'cr_cara_{falta}', f'{M}/rostro_{falta}.png', OSC * 1.9)
     def punto(u, v):
@@ -716,28 +718,35 @@ def cara_muro(zc, yc, falta, ancho=0.56, alto=0.8, saliente=0.16, relieve=0.09, 
         base = saliente * np.sqrt(max(0.0, 1 - min(1.0, r2))) if r2 < 1 else 0.0
         h = Hm[int(np.clip((1 - v / 1.25) * (hh - 1), 0, hh - 1)), int(np.clip(u * (ww - 1), 0, ww - 1))]
         d = base + h * relieve * (1.0 if r2 < 1 else 0.0)
-        return (XW + 0.01 + d, yc + (v - 0.625) * alto / 1.25, zc + (0.5 - u) * ancho)
+        return (XW_ + 0.01 + d, yc + (v - 0.625) * alto / 1.25, zc + (0.5 - u) * ancho)
     for i in range(nu):
         for j in range(nv):
             u0, u1 = i / nu, (i + 1) / nu; v0, v1 = 1.25 * j / nv, 1.25 * (j + 1) / nv
             cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
             if ((cu - 0.5) / 0.48) ** 2 + ((cv - 0.625) / 0.6) ** 2 > 1: continue
             P.quad(rm, [punto(u0, v0), punto(u1, v0), punto(u1, v1), punto(u0, v1)], [[u0, v0 / 1.25], [u1, v0 / 1.25], [u1, v1 / 1.25], [u0, v1 / 1.25]], dos=True)
-for k, (zb, falta, num) in enumerate(((-39.95, '1', 'I'), (-40.95, '2', 'II'), (-41.95, '3', 'III'), (-42.95, '4', 'IV'))):
-    # tablero de piedra rehundido con arco, cara en el centro y número romano debajo
-    P.caja((XW, 0.0, zb - 0.42), (XW + 0.12, 2.5, zb - 0.34), crb, 0.5); P.caja((XW, 0.0, zb + 0.34), (XW + 0.12, 2.5, zb + 0.42), crb, 0.5)
-    P.caja((XW, 2.38, zb - 0.42), (XW + 0.16, 2.52, zb + 0.42), marn, 0.4)
-    P.caja((XW, 0.0, zb - 0.42), (XW + 0.18, 0.45, zb + 0.42), marn, 0.5)          # banco/zócalo bajo la cara
-    Q(negro, (XW + 0.005, 0.45, zb - 0.34), (XW + 0.005, 0.45, zb + 0.34), (XW + 0.005, 2.38, zb + 0.34), (XW + 0.005, 2.38, zb - 0.34), [[0, 0], [1, 0], [1, 1], [0, 1]])
-    Q(cr, (XW + 0.008, 0.45, zb - 0.34), (XW + 0.008, 0.45, zb + 0.34), (XW + 0.008, 2.38, zb + 0.34), (XW + 0.008, 2.38, zb - 0.34), [[0, 0], [0.7, 0], [0.7, 1.9], [0, 1.9]])
-    cara_muro(zb, 1.6, falta)
+# el muro oeste de la cripta solo es recto entre z -42.59 y -39.98 (las esquinas van en chaflán) y hace una V suave:
+# las cuatro caras se reparten en ese tramo y cada tablero se apoya en el punto más saliente del muro bajo él
+_mw = [(-42.59, -9.24), (-41.08, -9.58), (-39.98, -9.11)]
+def x_muro(z): return float(np.interp(z, [a for a, b in _mw], [b for a, b in _mw]))
+for k, (zb, falta, num) in enumerate(((-40.33, '1', 'I'), (-40.97, '2', 'II'), (-41.61, '3', 'III'), (-42.25, '4', 'IV'))):
+    HB = 0.30          # medio ancho del tablero
+    xw = max(x_muro(zb - HB), x_muro(zb), x_muro(zb + HB)) + 0.005
+    xb = xw - 0.35          # el tablero se mete en la roca: sin rendijas con el muro inclinado
+    # tablero de piedra rehundido: pilastrillas, dintel, zócalo, fondo negro y piedra; cara en el centro y número debajo
+    P.caja((xb, 0.0, zb - HB), (xw + 0.10, 2.2, zb - HB + 0.07), crb, 0.5); P.caja((xb, 0.0, zb + HB - 0.07), (xw + 0.10, 2.2, zb + HB), crb, 0.5)
+    P.caja((xb, 2.08, zb - HB), (xw + 0.14, 2.22, zb + HB), marn, 0.4)
+    P.caja((xb, 0.0, zb - HB), (xw + 0.16, 0.45, zb + HB), marn, 0.5)          # banco/zócalo bajo la cara (ahí van las máscaras)
+    Q(negro, (xw + 0.005, 0.45, zb - HB + 0.07), (xw + 0.005, 0.45, zb + HB - 0.07), (xw + 0.005, 2.08, zb + HB - 0.07), (xw + 0.005, 2.08, zb - HB + 0.07), [[0, 0], [1, 0], [1, 1], [0, 1]])
+    Q(cr, (xw + 0.008, 0.45, zb - HB + 0.07), (xw + 0.008, 0.45, zb + HB - 0.07), (xw + 0.008, 2.08, zb + HB - 0.07), (xw + 0.008, 2.08, zb - HB + 0.07), [[0, 0], [0.5, 0], [0.5, 1.6], [0, 1.6]])
+    cara_muro(zb, 1.45, falta, ancho=0.34, alto=0.50, saliente=0.09, relieve=0.055, nu=16, nv=22, xw=xw)
     for j_ in range(len(num)):
-        zr = zb + (j_ - (len(num) - 1) / 2) * 0.07
-        P.caja((XW + 0.18, 0.18, zr - 0.014), (XW + 0.195, 0.38, zr + 0.014), mar, 0.2)
-    CAJAS.append((XW, XW + 0.35, zb - 0.43, zb + 0.43, 0.0, 2.5))
-LUZ.append([XW + 1.3, 2.4, -41.45])
+        zr = zb + (j_ - (len(num) - 1) / 2) * 0.06
+        P.caja((xw + 0.16, 0.18, zr - 0.012), (xw + 0.175, 0.36, zr + 0.012), mar, 0.2)
+    CAJAS.append((xb, xw + 0.3, zb - HB - 0.01, zb + HB + 0.01, 0.0, 2.2))
+LUZ.append([-8.0, 2.2, -41.3])
 
-# ---- el ataúd de hierro colgado de cuatro cadenas, a la derecha al bajar (este), sobre el atril del libro
+# ---- el ataúd de hierro colgado de cuatro cadenas, a la derecha al bajar (este), colgado libre
 AX_, AZ_ = -0.3, -41.5; AL, AW, AH = 2.1, 0.78, 0.6; AY0 = 1.95
 bron = P.mat('cr_bronce', f'{RP}/r210_41/r210_t20.png', OSC * 1.0)
 def ataud(cx, cz, y0):
@@ -769,6 +778,42 @@ def ataud(cx, cz, y0):
         for ax in (-0.45, 0.4):
             zz = cz + sz * (AW / 2 + 0.03)
             P.caja((cx + ax - 0.12, y0 + AH * 0.5 - 0.02, zz - 0.012), (cx + ax + 0.12, y0 + AH * 0.5 + 0.02, zz + 0.012), bron, 0.2)
+    # paneles en relieve con marco de bronce en las seis caras, remaches en zócalo y cornisa, crestería en la
+    # cumbrera, argollas en la cabecera y los pies y cerrojo con candado
+    for i in range(6):
+        a_, b_ = np.array(c0[i]), np.array(c0[(i + 1) % 6]); d_ = b_ - a_; L_ = np.hypot(d_[0], d_[2])
+        if L_ < 0.3: continue
+        n_ = np.array([d_[2], 0, -d_[0]]) / L_
+        if n_ @ (np.array([(a_[0] + b_[0]) / 2 - cx, 0, (a_[2] + b_[2]) / 2 - cz])) < 0: n_ = -n_
+        npan = max(1, int(L_ / 0.55))
+        for k in range(npan):
+            f0, f1 = (k + 0.12) / npan, (k + 0.88) / npan
+            p0 = a_ + d_ * f0 + n_ * 0.012; p1 = a_ + d_ * f1 + n_ * 0.012
+            ya, yb_ = y0 + 0.16, y0 + AH - 0.16
+            for (q0, q1, h0, h1) in ((p0, p1, ya, ya + 0.025), (p0, p1, yb_ - 0.025, yb_)):
+                P.quad(bron, [(q0[0], h0, q0[2]), (q1[0], h0, q1[2]), (q1[0], h1, q1[2]), (q0[0], h1, q0[2])], [[0, 0], [1, 0], [1, 0.05], [0, 0.05]], dos=True)
+            for q in (p0, p1):
+                e_ = d_ / L_ * 0.025 * (1 if q is p0 else -1)
+                P.quad(bron, [(q[0], ya, q[2]), (q[0] + e_[0], ya, q[2] + e_[2]), (q[0] + e_[0], yb_, q[2] + e_[2]), (q[0], yb_, q[2])], [[0, 0], [0.05, 0], [0.05, 1], [0, 1]], dos=True)
+            m_ = (p0 + p1) / 2          # roseta de bronce en el centro del panel
+            P.torneado((m_[0], y0 + AH / 2 - 0.035, m_[2]), 0.07, [(0, 0.035), (0.5, 0.045), (1, 0.02)], bron, lados=6)
+        nr = int(L_ / 0.14)
+        for k in range(nr):          # remaches
+            for yr in (y0 + 0.04, y0 + AH - 0.04):
+                q = a_ + d_ * (k + 0.5) / nr + n_ * 0.045
+                P.caja((q[0] - 0.012, yr - 0.012, q[2] - 0.012), (q[0] + 0.012, yr + 0.012, q[2] + 0.012), hierro, 0.1)
+    for k in range(9):          # crestería de bronce sobre la cumbrera
+        xk = cx - AL * 0.25 * 0.95 + k * (AL * 0.5 * 0.95) / 8
+        P.caja((xk - 0.012, yc + 0.05, cz - 0.012), (xk + 0.012, yc + 0.13, cz + 0.012), bron, 0.1)
+        P.torneado((xk, yc + 0.11, cz), 0.06, [(0, 0.02), (0.5, 0.03), (1, 0.0)], bron, lados=6)
+    for ex in (-1, 1):          # argollas en los extremos
+        xe = cx + ex * (AL / 2 + 0.03)
+        for t in range(8):
+            a0, a1 = 2 * np.pi * t / 8, 2 * np.pi * (t + 1) / 8
+            P.caja((xe - 0.01, y0 + AH * 0.5 + 0.08 * np.sin(a0) - 0.01, cz + 0.08 * np.cos(a0) - 0.01), (xe + 0.01, y0 + AH * 0.5 + 0.08 * np.sin(a0) + 0.01, cz + 0.08 * np.cos(a0) + 0.01), bron, 0.1)
+    xc_ = cx + AL / 2 + 0.035          # cerrojo y candado en los pies
+    P.caja((xc_ - 0.01, y0 + AH - 0.2, cz - 0.05), (xc_ + 0.02, y0 + AH + 0.08, cz + 0.05), hierro, 0.2)
+    P.caja((xc_ + 0.01, y0 + AH - 0.32, cz - 0.06), (xc_ + 0.05, y0 + AH - 0.2, cz + 0.06), bron, 0.2)
 ataud(AX_, AZ_, AY0)
 def cadena(a, b, esl=0.09):
     a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); u = (b - a) / L
@@ -786,10 +831,8 @@ for dx, dz in ((-AL / 2 + 0.25, -AW * 0.34), (AL / 2 - 0.2, -AW * 0.36), (AL / 2
     P.caja((a[0] - 0.045, a[1] - 0.03, a[2] - 0.045), (a[0] + 0.045, a[1] + 0.06, a[2] + 0.045), bron, 0.2)
     cadena(a, b)
     P.caja((b[0] - 0.09, ytecho - 0.03, b[2] - 0.09), (b[0] + 0.09, ytecho + 0.04, b[2] + 0.09), hierro, 0.2)
-P.caja((AX_ - 0.3, 0.0, AZ_ - 0.25), (AX_ + 0.3, 0.1, AZ_ + 0.25), marn, 0.4)
-P.torneado((AX_, 0.1, AZ_), 0.82, [(0, 0.16), (0.1, 0.11), (0.5, 0.09), (0.85, 0.11), (1, 0.16)], mar, lados=10)
-P.quad(marn, [(AX_ - 0.26, 0.92, AZ_ - 0.2), (AX_ + 0.26, 0.92, AZ_ - 0.2), (AX_ + 0.26, 1.04, AZ_ + 0.2), (AX_ - 0.26, 1.04, AZ_ + 0.2)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
-CAJAS.append((AX_ - AL / 2 - 0.08, AX_ + AL / 2 + 0.08, AZ_ - AW / 2 - 0.08, AZ_ + AW / 2 + 0.08, 0.0, AY0 + AH + 0.25))
+# sin atril debajo: el ataúd cuelga libre (caerá al poner las máscaras); la colisión solo a su altura
+CAJAS.append((AX_ - AL / 2 - 0.08, AX_ + AL / 2 + 0.08, AZ_ - AW / 2 - 0.08, AZ_ + AW / 2 + 0.08, AY0 - 0.05, AY0 + AH + 0.25))
 LUZ.append([AX_, 2.9, AZ_ + 1.0])
 # antorchas en los muros y a media bajada
 for x, z, nx, nz in ((-5.95, XN, 0, -1), (-2.0, XS, 0, 1), (2.0, XN, 0, -1), (XE, -41.5, -1, 0)):
@@ -800,7 +843,7 @@ print('verjas', NV[0], 'tumbas', NT)
 P.escribir('piezas')
 # texturas grandes que no lo necesitan, a 256 (la sala va justa de memoria: TPL)
 from PIL import Image as _I4
-for _n in ('es_piedra', 'es_medallon', 'es_hueco', 'pt_losas', 're4_r108_t57', 'pt_ventana', 'cr_cara_1', 'cr_cara_2', 'cr_cara_3', 'cr_cara_4', 'es_inscripcion'):
+for _n in ('pt_balaustre', 'es_piedra', 'es_medallon', 'es_hueco', 'pt_losas', 're4_r108_t57', 'pt_ventana', 'cr_cara_1', 'cr_cara_2', 'cr_cara_3', 'cr_cara_4', 'es_inscripcion'):
     _f = f'{P.out}/{_n}.png'
     if os.path.exists(_f):
         _im = _I4.open(_f)

@@ -64,9 +64,21 @@ for f_ in (1, 2):
 # salas con lluvia: van al hueco de una sala de tormenta de RE4 y conservan su script (R111Init: lluvia, gotas sobre
 # León, truenos) y sus efectos (EFF) y sonidos; el que ocupaba ese hueco pasa al de la sala con lluvia
 NIEBLA = {'r10b': (2200.0, 13000.0, (0x03, 0x04, 0x06))}          # cementerio: niebla casi negra (penumbra), se traga el fondo sin blanquear
-LLUVIA = {'r203': (1, 0x11), 'r212': (1, 0x12)}          # r10b sin la tormenta de r111: su paquete de efectos ponía árboles y humo en la cripta
-CLON_LLUVIA = {(1, 0x12): (1, 0x11)}          # el hueco r112 corre el script de tormenta de r111 (mismo módulo de código)
+LLUVIA = {'r203': (1, 0x11), 'r212': (1, 0x12), 'r10b': (1, 0x13)}
+CLON_LLUVIA = {(1, 0x12): (1, 0x11), (1, 0x13): (1, 0x11)}          # el hueco r112 corre el script de tormenta de r111 (mismo módulo de código)
 # zonas a cubierto de las salas con lluvia (mm, coordenadas de la sala): ahí no caen gotas ni salpicaduras
+# Efectos de ambiente de r111 (bloque 9 del EFF: registros con posición, repartidos alrededor de la aldea a ras de
+# suelo) que en el cementerio caen dentro de la cripta (árboles y humo dentro de la cripta): se hunden a y -60 m.
+EFF_FUERA = {'r10b': (-14000.0, 8000.0, -48000.0, -33000.0, -3000.0, 6000.0)}
+def eff_fuera(eff, caja):
+    x0, x1, z0, z1, y0, y1 = caja
+    e = bytearray(eff); off9 = struct.unpack_from('>I', e, 4 + 4 * 8)[0]; n = 0
+    for o in range(off9, len(e) - 12, 4):
+        x, y, z = struct.unpack_from('>3f', e, o)
+        if x0 < x < x1 and z0 < z < z1 and y0 < y < y1 and abs(x) > 200 and abs(z) > 200:
+            struct.pack_into('>f', e, o + 4, -60000.0); n += 1
+    print('  EFF de r111: efectos sacados de la cripta', n)
+    return bytes(e)
 CUBIERTO = {'r212': [(-16000.0, -8000.0, -980.0, 6000.0)], 'r10b': [(-12000.0, -46000.0, 5000.0, -25100.0)]}
 for _r, _h in LLUVIA.items():
     if _r in HUECO:
@@ -212,6 +224,7 @@ def montar(r):
     if r in LLUVIA:          # efectos y sonidos de la sala de tormenta original (lluvia, gotas, truenos, viento)
         sig, snd_rec, snd, b2, _ = RI.read_das(f'{ORIG}/St1/r111.das')
         eff = [d for t, d in RI.parse_body(b2)[0] if drs.tag_name(t) == 'EFF'][0]
+        if r in EFF_FUERA: eff = eff_fuera(eff, EFF_FUERA[r])
         entries = [[t, eff if drs.tag_name(t) == 'EFF' else d] for t, d in entries]
     recs = [door_rec(k, *x[:4]) for k, x in enumerate(AEVS.get(r, []))]
     aev = b'AEV\0' + struct.pack('>HH8x', 0x104, len(recs)) + b''.join(recs)
