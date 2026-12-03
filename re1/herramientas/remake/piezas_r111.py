@@ -4,7 +4,7 @@ aparador del muro norte con jarrón y candelabro, retratos, mesita con jarrón, 
 apliques, mesita con lámpara al fondo del pasillo, y en la sala del fondo cortinas de terciopelo, librería, alfombra y araña."""
 import sys, json
 sys.path.insert(0, '/home/claude/re1gc/work')
-from piezas import Piezas
+from piezas import Piezas, importar_obj, aplique_re4, candelero_re4, consola_re4, mesa_redonda_re4
 U = '/home/claude/uc/m'
 P = Piezas(sys.argv[1])
 madera = P.mat('m_madera', f'{U}/re5/madera_castillo.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/madera_castillo_osc.png')
@@ -38,8 +38,8 @@ for x in (-4.6, -3.65, -2.75, -1.9, -1.1):
     P.torneado((x, 0.98, -6.75), 2.32, [(0, 0.11), (0.03, 0.11), (0.045, 0.085), (0.07, 0.075), (0.93, 0.065), (0.95, 0.085), (0.975, 0.11), (1, 0.11)], madera_v, lados=12, uv=(1, 3))
 P.caja((-4.75, 3.30, -7.0), (-0.98, 3.42, -6.5), madera_o, 0.5)
 # rincón (colisión x -4.75..-3.99, z -6.51..-5.84): mesita redonda con jarrón
-P.cilindro((-4.37, -6.17), 0.30, 0.70, 0.74, madera_o, lados=20); P.torneado((-4.37, 0.0, -6.17), 0.70, [(0, 0.16), (0.1, 0.05), (0.5, 0.04), (0.9, 0.06), (1, 0.08)], madera_o, lados=10)
-P.caja((-4.76, 0.0, -6.52), (-4.0, 0.68, -5.84), madera_o, 0.5, m_frente=panel, frente='+x', uv_frente=[[0, 0], [0, 1], [1, 1], [1, 0]])          # cómoda bajo la mesita (tapa la colisión del rincón)
+_m0, _m1 = mesa_redonda_re4(P, -4.37, 0.0, -6.17, diam=0.70)
+# (la mesa redonda del castillo ocupa el bloque de colisión del rincón)
 P.caja((-4.76, 0.0, -7.12), (-4.21, 0.98, -6.98), madera_o, 0.5)          # remate entre el aparador y la mesita del fondo
 # ---- cuadros
 P.cuadro((-3.75, 1.85, -2.76), 0.85, 1.30, (0, -1), retrato, marco)
@@ -50,25 +50,14 @@ P.cuadro((3.2, 1.75, -8.27), 2.10, 1.35, (0, 1), puerto, marco)
 P.alfombra_tira((-3.9, -7.64), (8.6, -7.64), 0.85, 0.012, alf2)
 # ---- apliques (brazo de latón y pantalla ámbar): (x, y, z, normal x, normal z)
 APL = [(-4.75, 1.85, -4.95, 1, 0), (-0.29, 1.85, -4.70, -1, 0), (1.2, 1.85, -7.0, 0, -1), (5.2, 1.85, -7.0, 0, -1), (8.8, 1.85, -4.3, 1, 0)]
-for x, y, z, nx, nz in APL:
-    P.caja((x - 0.06 * abs(nz) - 0.005 * abs(nx), y - 0.12, z - 0.06 * abs(nx) - 0.005 * abs(nz)), (x + 0.06 * abs(nz) + 0.02 * abs(nx) * (nx > 0), y + 0.04, z + 0.06 * abs(nx) + 0.02 * abs(nz) * (nz > 0)), laton, 0.2)
-    ax, az = x + nx * 0.16, z + nz * 0.16
-    P.caja((min(x, ax) - 0.015, y - 0.05, min(z, az) - 0.015), (max(x, ax) + 0.015, y - 0.02, max(z, az) + 0.015), laton, 0.2)
-    P.torneado((ax, y - 0.02, az), 0.20, [(0, 0.035), (0.3, 0.08), (0.8, 0.09), (1.0, 0.06)], pantalla, lados=12)
+LUZ_APL = [aplique_re4(P, x, y, z, nx, nz) for x, y, z, nx, nz in APL]          # apliques del castillo de RE4
 # ---- fondo del pasillo (colisión x -4.76..-4.21, z -8.27..-7.08): mesita con lámpara
-# escritorio con un cajón (frente hacia el pasillo, +x); el cajón tendrá un objeto
-P.caja((-4.74, 0.72, -8.20), (-4.20, 0.77, -7.10), madera_o, 0.5)          # tablero
-P.caja((-4.70, 0.52, -8.14), (-4.24, 0.72, -7.16), madera, 0.5, caras=['+y', '-y', '+z', '-z', '-x'])          # cuerpo del cajón
-P.caja((-4.25, 0.53, -8.12), (-4.23, 0.71, -7.18), madera_o, 0.5)          # frente del cajón
-P.caja((-4.23, 0.535, -8.12), (-4.215, 0.555, -7.18), moldura, 0.3); P.caja((-4.23, 0.685, -8.12), (-4.215, 0.705, -7.18), moldura, 0.3)
-P.torneado((-4.215, 0.62, -7.65), 0.0, [(0, 0.0)], laton, lados=4) if False else P.caja((-4.215, 0.605, -7.70), (-4.19, 0.635, -7.60), laton, 0.2)          # tirador
-for xx in (-4.68, -4.26):
-    for zz in (-8.12, -7.18): P.torneado((xx, 0.0, zz), 0.52, [(0, 0.022), (0.1, 0.03), (0.2, 0.024), (0.85, 0.032), (1, 0.035)], madera_o, lados=8)
-P.torneado((-4.47, 0.77, -7.65), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
-P.torneado((-4.47, 1.07, -7.65), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
+# consola con cajón del castillo de RE4 al fondo del pasillo (frente hacia el pasillo, +x); el cajón tendrá un objeto
+_c0, _c1 = consola_re4(P, -4.49, 0.0, -7.65, 1, 0, largo=1.12)
+cera = P.mat('m_cera', f'{U}/r112/r112_candl01.png')
+LL_EXTRA = [candelero_re4(P, -4.49, _c1[1], -7.65, cera=cera)]
 # lámpara como la del fondo del pasillo sobre el aparador del muro norte, a la izquierda al entrar (en vez del candelabro)
-P.torneado((-0.85, 0.97, -3.1), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
-P.torneado((-0.85, 1.27, -3.1), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
+LL_EXTRA.append(candelero_re4(P, -0.85, 0.97, -3.1, cera=cera))
 # ---- sala del fondo (x 8.8..14.27, z -8.12..-3.57): sala de arte con estatua
 from piezas import importar_obj
 P.alfombra((11.6, -5.85), 3.4, 3.6, 0.012, alf1)
@@ -101,11 +90,10 @@ P.quad(papel_t, [(-4.75, 0.9, -7.0), (-4.75, 0.9, -6.5), (-4.75, 3.38, -6.5), (-
 zoc_t = P.mat('pz_zocalo', f'{U}/m111r5/cas_zocalo.png')
 P.quad(zoc_t, [(8.805, 0.0, -4.85), (8.805, 0.0, -7.08), (8.805, 0.95, -7.08), (8.805, 0.95, -4.85)], [[0, 0], [2.26, 0], [2.26, 1], [0, 1]], dos=True)
 P.quad(papel_t, [(8.805, 0.95, -4.85), (8.805, 0.95, -7.08), (8.805, 3.4, -7.08), (8.805, 3.4, -4.85)], [[0, 0.63], [1.43, 0.63], [1.43, 2.25], [0, 2.25]], dos=True)
-cera = P.mat('m_cera', f'{U}/r112/r112_candl01.png')
-LLAMAS = []
+LLAMAS = list(LL_EXTRA)
 for cx, y0, cz in ((-2.32, 1.47, -6.75),):
     for dx, dz, yb in ((0.19, 0, y0), (-0.19, 0, y0), (0, 0.19, y0), (0, -0.19, y0), (0, 0, 1.58 + (y0 - 1.46))):
         P.cilindro((cx + dx, cz + dz), 0.018, yb, yb + 0.14, cera, lados=8); LLAMAS.append([cx + dx, yb + 0.15, cz + dz])
 P.quad(papel_t, [(-4.755, 0.68, -6.52), (-4.755, 0.68, -5.84), (-4.755, 3.38, -5.84), (-4.755, 3.38, -6.52)], [[-6.52 / 1.5, 0.68 / 1.5], [-5.84 / 1.5, 0.68 / 1.5], [-5.84 / 1.5, 3.38 / 1.5], [-6.52 / 1.5, 3.38 / 1.5]], dos=True)
 P.escribir('piezas')
-json.dump({'intensidad': 0.55, 'llamas': LLAMAS, 'lamparas': [[10.9, 2.9, -4.7]], 'apliques': [[x + nx * 0.16, y + 0.05, z + nz * 0.16] for x, y, z, nx, nz in APL] + [[-4.47, 1.2, -7.65], [-0.85, 1.41, -3.1]]}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))
+json.dump({'intensidad': 0.55, 'llamas': LLAMAS, 'lamparas': [[10.9, 2.9, -4.7]], 'apliques': LUZ_APL}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))

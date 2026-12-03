@@ -63,10 +63,10 @@ for f_ in (1, 2):
         HUECO[r] = (f_, libres.pop(0)) if libres else (f_, extra.pop(0))
 # salas con lluvia: van al hueco de una sala de tormenta de RE4 y conservan su script (R111Init: lluvia, gotas sobre
 # León, truenos) y sus efectos (EFF) y sonidos; el que ocupaba ese hueco pasa al de la sala con lluvia
-LLUVIA = {'r203': (1, 0x11), 'r212': (1, 0x12)}
-CLON_LLUVIA = {(1, 0x12): (1, 0x11)}          # el hueco r112 corre el script de tormenta de r111 (mismo módulo de código)
+LLUVIA = {'r203': (1, 0x11), 'r212': (1, 0x12), 'r10b': (1, 0x13)}
+CLON_LLUVIA = {(1, 0x12): (1, 0x11), (1, 0x13): (1, 0x11)}          # el hueco r112 corre el script de tormenta de r111 (mismo módulo de código)
 # zonas a cubierto de las salas con lluvia (mm, coordenadas de la sala): ahí no caen gotas ni salpicaduras
-CUBIERTO = {'r212': [(-16000.0, -8000.0, -980.0, 6000.0)]}
+CUBIERTO = {'r212': [(-16000.0, -8000.0, -980.0, 6000.0)], 'r10b': [(-12000.0, -46000.0, 5000.0, -25100.0)]}
 for _r, _h in LLUVIA.items():
     if _r in HUECO:
         _otro = [k for k, v in HUECO.items() if v == _h]
@@ -179,7 +179,9 @@ for a in sorted(HUECO):
                 if mejor: break
             if mejor: print(f'  llegada {a}->{b} movida a suelo: {np.round(mejor)}'); x, y, z = mejor
         _f = AJ_LLEGADA.get(f'{a}->{b}')          # adelantar la llegada hacia dentro (la cámara quedaba detrás de la puerta)
-        if _f: x, z = x + _f * np.sin(ang), z + _f * np.cos(ang); print(f'  llegada {a}->{b} adelantada {_f} mm')
+        if _f:          # adelantar (mm) o [adelantar, a un lado] (lado + = derecha de la dirección de llegada girada 90°)
+            _fw, _lt = (_f, 0) if not isinstance(_f, list) else _f
+            x, z = x + _fw * np.sin(ang) + _lt * np.cos(ang), z + _fw * np.cos(ang) - _lt * np.sin(ang); print(f'  llegada {a}->{b} adelantada {_fw} mm, de lado {_lt} mm')
         q_ = tp(b, (x, y, z))
         AEVS.setdefault(a, []).append((area_de(d['quad'], piso, a), HUECO[b], (float(q_[0]), float(q_[1]), float(q_[2])), float(tang(b, ang)), f'{a} -> {b}'))
         informe_p.append((a, b))

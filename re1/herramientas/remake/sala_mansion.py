@@ -60,6 +60,41 @@ def caja_marco(p0, p1, m, tipo):
         else:          # dintel: la cornisa ocupa el alto (0.26 m) y se repite a lo largo
             uv = [[(q_[0] + q_[2]) / 0.26, (q_[1] - y0) / (y1 - y0)] for q_ in q]
         quad(m, q, uv, dos=False)
+def marco_puerta(P, W_, H_, w=0.14, cf=0.08, cr=0.03, c0=0.006):
+    """marco propio de una puerta: arquitrabe a inglete (jambas y cabezal con la pilastra tallada), retornos interior y
+    exterior, plintos abajo y cornisa tallada encima. Sin caras coincidentes ni piezas que se crucen."""
+    a0, a1 = -W_ / 2, W_ / 2; L = lambda n_: max(1, round(n_))
+    def Q(m, pts, uv): quad(m, [P(*p_) for p_ in pts], uv, dos=True)
+    rep = lambda lng: L(lng / (w * 8))          # repeticiones enteras de la franja (1:8) a lo largo de la pieza
+    # frente (c = cf): jambas y cabezal a inglete
+    for s_, ai, ao in ((-1, a0, a0 - w), (1, a1, a1 + w)):
+        pts = [(ao, 0, cf), (ai, 0, cf), (ai, H_, cf), (ao, H_ + w, cf)]
+        r_ = rep(H_ + w); Q(MJ, pts if s_ < 0 else pts[::-1], ([[0, 0], [1, 0], [1, r_ * H_ / (H_ + w)], [0, r_]] if s_ < 0 else [[0, r_], [1, r_ * H_ / (H_ + w)], [1, 0], [0, 0]]))
+    r_ = rep(W_ + 2 * w)
+    Q(MJ, [(a0 - w, H_ + w, cf), (a0, H_, cf), (a1, H_, cf), (a1 + w, H_ + w, cf)][::-1], [[0, r_], [1, r_ * (W_ + w) / (W_ + 2 * w)], [1, r_ * w / (W_ + 2 * w)], [0, 0]][::-1])
+    # retornos: interior (hacia la hoja) y exterior (hacia la pared)
+    for a_, sg in ((a0, 1), (a1, -1)):
+        Q(MJ, [(a_, 0, cr), (a_, 0, cf), (a_, H_, cf), (a_, H_, cr)][::sg], [[0.3, 0], [0.6, 0], [0.6, rep(H_)], [0.3, rep(H_)]][::sg])
+        ao = a_ - sg * w
+        Q(MJ, [(ao, 0, cf), (ao, 0, c0), (ao, H_ + w, c0), (ao, H_ + w, cf)][::sg], [[0.3, 0], [0.6, 0], [0.6, rep(H_ + w)], [0.3, rep(H_ + w)]][::sg])
+    Q(MJ, [(a0, H_, cr), (a1, H_, cr), (a1, H_, cf), (a0, H_, cf)], [[0.3, 0], [0.3, rep(W_)], [0.6, rep(W_)], [0.6, 0]])
+    # cornisa tallada sobre el cabezal (de H_+w a H_+w+hc), un poco más ancha y más saliente
+    hc, e = 0.20, 0.05; b0, b1 = H_ + w, H_ + w + hc; x0, x1 = a0 - w - e, a1 + w + e; cc = cf + 0.04
+    nr = L((x1 - x0) / (hc * 2.2))
+    Q(MD, [(x0, b0, cc), (x1, b0, cc), (x1, b1, cc), (x0, b1, cc)], [[0, 0], [nr, 0], [nr, 1], [0, 1]])
+    Q(MD, [(x0, b1, cc), (x1, b1, cc), (x1, b1, c0), (x0, b1, c0)], [[0, 0.9], [nr, 0.9], [nr, 1], [0, 1]])
+    Q(MD, [(x1, b0, c0), (x1, b0, cc), (x0, b0, cc), (x0, b0, c0)], [[0, 0], [nr, 0], [nr, 0.1], [0, 0.1]])
+    for x_, sg in ((x0, -1), (x1, 1)):
+        pts = [(x_, b0, c0), (x_, b0, cc), (x_, b1, cc), (x_, b1, c0)]
+        Q(MD, pts if sg < 0 else pts[::-1], [[0, 0], [0.25, 0], [0.25, 1], [0, 1]] if sg < 0 else [[0, 1], [0.25, 1], [0.25, 0], [0, 0]])
+    # plintos (base de las jambas)
+    for ai, ao in ((a0 + 0.005, a0 - w - 0.015), (a1 - 0.005, a1 + w + 0.015)):
+        lo, hi = min(ai, ao), max(ai, ao); cp = cf + 0.015; hp = 0.26
+        Q(MD, [(lo, 0.002, cp), (hi, 0.002, cp), (hi, hp, cp), (lo, hp, cp)], [[0, 0.05], [0.6, 0.05], [0.6, 0.4], [0, 0.4]])
+        Q(MD, [(lo, hp, cp), (hi, hp, cp), (hi, hp, c0), (lo, hp, c0)], [[0, 0.4], [0.6, 0.4], [0.6, 0.45], [0, 0.45]])
+        for x_, sg in ((lo, -1), (hi, 1)):
+            pts = [(x_, 0.002, c0), (x_, 0.002, cp), (x_, hp, cp), (x_, hp, c0)]
+            Q(MD, pts if sg < 0 else pts[::-1], [[0, 0.05], [0.2, 0.05], [0.2, 0.4], [0, 0.4]] if sg < 0 else [[0, 0.4], [0.2, 0.4], [0.2, 0.05], [0, 0.05]])
 def techo_y(x, z, yf):
     h = heights(TF, x, z); h = h[h > yf + 0.5]
     return yf + (min(ALTO, h.min() - yf - 0.12) if len(h) else ALTO)
@@ -124,6 +159,7 @@ for t3, nn, _EDG in _MUROS:
         yf = min(ys_) if ys_ else ya
         _hs = [h_ for sg_ in (1, -1) for h_ in heights(TF, q[0] + sg_ * nh[0] * 0.25, q[2] + sg_ * nh[2] * 0.25) if float(os.environ.get('SUELO_MIN', -99)) < h_ < float(os.environ.get('SUELO_MAX', 99))]
         if _hs and not any(abs(h_ - yf) < 0.3 for h_ in _hs) and any(h_ > yf for h_ in _hs): yf = min(h_ for h_ in _hs if h_ > yf)          # muro de colisión que baja por debajo del suelo
+        if os.environ.get('PARED_ALTA') and _hs: yf = max(yf, max(_hs))          # muro entre dos suelos: arranca del más alto (el otro lado lo tapa piezas)
         # lado del paso para el techo
         ytop = max(techo_y(q[0] + nh[0] * 0.2, q[2] + nh[2] * 0.2, yf), techo_y(q[0] - nh[0] * 0.2, q[2] - nh[2] * 0.2, yf))
         _hc = [h_ for h_ in _hs if yf < h_ < yf + 1.2]
@@ -187,16 +223,16 @@ for d in G:
     _hv = lambda q_: (lambda h_: h_[(h_ < float(os.environ.get('SUELO_MAX', 99))) & (h_ > float(os.environ.get('SUELO_MIN', -99)))])(np.asarray(heights(TF, *q_)))
     lados = [sg for sg in (1.0, -1.0) if len(_hv(pc + nh * sg * 0.4))]
     lado = lados[0] if len(lados) == 1 else (np.sign((c - pc) @ nh) or 1.0)          # la puerta mira al lado del paso
+    if os.environ.get('PUERTA_ALTA') and len(lados) == 2:          # la puerta da al lado más alto (rellano sobre el patio)
+        lado = max(lados, key=lambda sg: _hv(pc + nh * sg * 0.4).max())
     hh = _hv(pc + nh * lado * 0.4)
-    yf = float(hh.min()) if len(hh) else float(t3[:, 1].min())
+    yf = (float(hh.max()) if os.environ.get('PUERTA_ALTA') else float(hh.min())) if len(hh) else float(t3[:, 1].min())
     W_, H_ = 1.0, 2.2; o = np.array([pc[0], yf, pc[1]]); tt = np.array([tg[0], 0, tg[1]]); nn3 = np.array([nh[0], 0, nh[1]]) * lado
     P = lambda a_, b_, c_: o + tt * a_ + np.array([0, b_, 0]) + nn3 * c_
     # hoja (dos caras) un poco hacia el paso, marco y dintel saliendo de la pared
     quad(TEX['puerta'], [P(-W_ / 2, 0, 0.03), P(W_ / 2, 0, 0.03), P(W_ / 2, H_, 0.03), P(-W_ / 2, H_, 0.03)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
     quad(TEX['puerta'], [P(W_ / 2, 0, 0.03), P(-W_ / 2, 0, 0.03), P(-W_ / 2, H_, 0.03), P(W_ / 2, H_, 0.03)], [[1, 0], [0, 0], [0, 1], [1, 1]], dos=False)
-    for a0, a1 in ((-W_ / 2 - 0.12, -W_ / 2), (W_ / 2, W_ / 2 + 0.12)):          # jambas: pilastra tallada (sin caras coincidentes con la pared ni el suelo)
-        caja_marco(tuple(np.minimum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), tuple(np.maximum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), MJ, 'j')
-    caja_marco(tuple(np.minimum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.26, 0.11))), tuple(np.maximum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.26, 0.11))), MD, 'd')          # dintel: cornisa tallada
+    marco_puerta(P, W_, H_)
     for zz in (0.06, 0.0):
         caja(tuple(np.minimum(P(W_ / 2 - 0.16, 0.98, zz), P(W_ / 2 - 0.1, 1.06, zz + 0.05))), tuple(np.maximum(P(W_ / 2 - 0.16, 0.98, zz), P(W_ / 2 - 0.1, 1.06, zz + 0.05))), TEX['pomo'], 0.1)
     npu += 1; print('  puerta', d['dst'], 'en', np.round(o, 2), 'normal', np.round(nn3, 2))

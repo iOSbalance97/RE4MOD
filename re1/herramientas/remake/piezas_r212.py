@@ -4,7 +4,7 @@ mesa redonda, pasillo largo con ventanas, bajada a la galería (bancos, macetas,
 import sys, json, os
 import numpy as np
 sys.path.insert(0, '/home/claude/re1gc/work')
-from piezas import Piezas
+from piezas import Piezas, aplique_re4, colgante_re4, arana_re4, mesa_redonda_re4, macetero_uc, antorcha_re4
 U = '/home/claude/uc/m'
 P = Piezas(sys.argv[1])
 ventana = P.mat('m_ventana', f'{U}/r111/r111_wakuwindow.png', 0.5)
@@ -20,21 +20,13 @@ ALTO = 3.2
 LAMP = []; APL = []
 rng = np.random.default_rng(5)
 
-def farol(x, y_suelo, z):
-    """farol colgante del techo: cadena, tapa de hierro y cristal iluminado"""
+def farol(x, y_suelo, z, ancho=None, eje='x'):
+    """lámpara colgante del castillo de RE4: en pasillos, de pared a pared (ancho); en salas, araña de velas"""
     yt = y_suelo + ALTO
-    P.cilindro((x, z), 0.012, yt - 0.7, yt, hierro, lados=6, tapa=False)
-    P.torneado((x, yt - 1.15, z), 0.45, [(0, 0.05), (0.15, 0.17), (0.8, 0.2), (0.9, 0.24), (1, 0.06)], faro, lados=6, uv=(3, 1))
-    P.torneado((x, yt - 0.72, z), 0.04, [(0, 0.25), (1, 0.08)], hierro, lados=6)
-    P.torneado((x, yt - 1.2, z), 0.06, [(0, 0.02), (1, 0.08)], hierro, lados=6)
-    LAMP.append([x, yt - 0.95, z])
+    LAMP.append(colgante_re4(P, x, yt, z, ancho, eje) if ancho else arana_re4(P, x, yt, z, 0.9))
 
 def aplique(x, y, z, nx, nz):
-    P.caja((x - 0.06 * abs(nz) - 0.005 * abs(nx), y - 0.12, z - 0.06 * abs(nx) - 0.005 * abs(nz)), (x + 0.06 * abs(nz) + 0.02 * abs(nx) * (nx > 0), y + 0.04, z + 0.06 * abs(nx) + 0.02 * abs(nz) * (nz > 0)), laton, 0.2)
-    ax, az = x + nx * 0.16, z + nz * 0.16
-    P.caja((min(x, ax) - 0.015, y - 0.05, min(z, az) - 0.015), (max(x, ax) + 0.015, y - 0.02, max(z, az) + 0.015), laton, 0.2)
-    P.torneado((ax, y - 0.02, az), 0.20, [(0, 0.035), (0.3, 0.08), (0.8, 0.09), (1.0, 0.06)], pantalla, lados=12)
-    APL.append([ax, y + 0.05, az])
+    APL.append(aplique_re4(P, x, y, z, nx, nz))
 
 def ventanal(c, ancho, y0, alto, normal):
     """ventana gótica de hierro pegada a la pared (normal hacia dentro)"""
@@ -51,21 +43,20 @@ def mata(cx, y, cz, alto=1.0, ancho=0.8, n=3, m=None):
         P.quad(m or rama, [(cx - dx, y, cz - dz), (cx + dx, y, cz + dz), (cx + dx, y + alto, cz + dz), (cx - dx, y + alto, cz - dz)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
 
 def macetero(x, y, z):
-    P.torneado((x, y, z), 0.5, [(0, 0.17), (0.15, 0.24), (0.85, 0.27), (1, 0.3)], maceta, lados=12, uv=(2, 1))
-    P.cilindro((x, z), 0.27, y + 0.45, y + 0.46, tierra, lados=12, tapa=True)
-    mata(x, y + 0.45, z, 0.9, 0.8)
+    _a, _b = macetero_uc(P, x, y, z, 0.6)
+    mata(x, _b[1] - 0.03, z, 0.9, 0.7)
 
 # ---- pasillo oeste (x -13.4..-12.1, z -4.56..3.64, y 4): ventanales en el muro exterior entre pilastras
 # (sin ventanas: este muro da al vestíbulo)
 P.alfombra_tira((-12.75, -4.3), (-12.75, 3.4), 0.75, 4.012, alf)
 for z in (-2.25, 0.75): aplique(-12.1, 5.85, z, -1, 0)
-farol(-12.75, 4.0, -1.5)
+farol(-12.75, 4.0, -1.5, ancho=1.28, eje='x')
 # ---- saloncito (x -11.9..-8.4, z -4.75..1.44): columna, mesa redonda, farol, cuadro sobre el machón
 P.caja((-9.7, 4.0, -1.8), (-9.2, 4.0 + ALTO, -1.2), hasira, 0.6)
 P.caja((-9.76, 4.0, -1.86), (-9.14, 4.25, -1.14), madera_o, 0.3); P.caja((-9.76, 4.0 + ALTO - 0.2, -1.86), (-9.14, 4.0 + ALTO, -1.14), madera_o, 0.3)
 tx, tz = -9.99, -4.22          # mesa en el rincón del sur (donde estaba la silla); el paso desde la entrada queda libre
 P.alfombra((-9.75, -4.0), 1.7, 1.4, 4.012, alf2)
-P.cilindro((tx, tz), 0.45, 4.72, 4.76, madera_o, lados=24); P.torneado((tx, 4.0, tz), 0.72, [(0, 0.22), (0.08, 0.06), (0.5, 0.05), (0.9, 0.07), (1, 0.1)], madera_o, lados=10)
+_t0, _t1 = mesa_redonda_re4(P, tx, 4.0, tz, diam=0.9)
 farol(-10.6, 4.0, -2.6)
 P.cuadro((-11.2, 5.9, -1.6), 0.8, 1.0, (0, -1), c1, marco)
 # ---- pasillo largo (z 2.6..4.0, x -9.4..-1): ventanas al norte y apliques al sur
@@ -166,11 +157,8 @@ for x in np.arange(-4.0, 24.0, 2.4):
 for z in np.arange(-12.0, 8.0, 2.4): mata(16.0 + rng.uniform(-0.6, 0.6), 0.0, z, 2.2, 2.0, 4)
 # macetas y un farolillo muy tenue en la fachada
 for x, z in ((1.8, 2.85), (10.25, -6.55), (10.88, -6.6)): macetero(x, ys(x, z) or 3.0, z)          # las dos del fondo, juntas (ahí irá la hierba verde)
-for x, z, nx, nz in ((3.5, 3.22, 0, 1), (9.85, -2.0, 1, 0)):
-    y_ = (ys(x + nx * 0.3, z + nz * 0.3) or 3.0) + 2.6
-    P.caja((x - 0.05 * abs(nz) - 0.01 * abs(nx), y_ - 0.1, z - 0.05 * abs(nx) - 0.01 * abs(nz)), (x + 0.05 * abs(nz) + 0.03 * abs(nx), y_ + 0.1, z + 0.05 * abs(nx) + 0.03 * abs(nz)), hierro2, 0.2)
-    P.torneado((x + nx * 0.25, y_ - 0.35, z + nz * 0.25), 0.3, [(0, 0.05), (0.2, 0.1), (0.85, 0.09), (1, 0.03)], faro, lados=6)
-    APL.append([x + nx * 0.25, y_ - 0.2, z + nz * 0.25])
+for x, z, nx, nz in ((3.5, 3.22, 0, 1), (9.85, -2.0, 1, 0)):          # antorchas de pared del castillo, muy tenues
+    APL.append(antorcha_re4(P, x, (ys(x + nx * 0.3, z + nz * 0.3) or 3.0) + 2.2, z, nx, nz, 2.2))
 # ---- telarañas en las esquinas del techo (texturas de UC)
 from PIL import Image as _I
 for _k in ('kumo011', 'kumo04', 'r115_kumo02'):

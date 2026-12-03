@@ -193,3 +193,45 @@ def importar_obj(P, obj, pos, giro=0.0, escala=1.0, oscuro=1.0, prefijo='imp', s
                 Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save(f'{P.out}/{nm}.png')
         P.tri(nm, V[vi], T[ti])
     return V.min(0), V.max(0)
+
+
+# ---- objetos del castillo de RE4 (modelos/re4p): apliques, candeleros, lámparas colgantes, mesas, consolas
+RE4P = '/home/claude/re1gc/modelos/re4p'
+def aplique_re4(P, x, y, z, nx, nz, escala=2.0):
+    """aplique de pared del castillo (r208): la placa en la pared (x, z), mirando hacia (nx, nz); y = altura del cuenco.
+    Devuelve el punto de luz."""
+    g = np.degrees(np.arctan2(nx, nz)); d = 0.142 * escala          # el modelo mira a +z; fondo 0.142 por unidad
+    alto = 0.233 * escala
+    importar_obj(P, f'{RE4P}/r208_31/pieza.obj', (x + nx * d / 2, y - alto * 0.85, z + nz * d / 2), giro=g, escala=escala, prefijo='re4')
+    return [x + nx * d * 0.55, y + 0.08, z + nz * d * 0.55]
+def candelero_re4(P, x, y, z, alto=0.45, cera=None):
+    """candelero de bronce del castillo (r210) con vela; devuelve la llama"""
+    e = alto / 0.264
+    importar_obj(P, f'{RE4P}/candelero/pieza.obj', (x, y, z), escala=e, prefijo='re4')
+    if cera: P.cilindro((x, z), 0.022, y + alto - 0.01, y + alto + 0.13, cera, lados=8)
+    return [x, y + alto + 0.15, z]
+def colgante_re4(P, x, ytecho, z, ancho, eje='x'):
+    """lámpara colgante del castillo (r22c): cuerda en catenaria de pared a pared (ancho del pasillo) y farol; devuelve la luz"""
+    e = ancho / 1.07
+    importar_obj(P, f'{RE4P}/r22c_45/pieza.obj', (x, ytecho - 0.61 * e, z), giro=0 if eje == 'x' else 90, escala=e, prefijo='re4')
+    return [x, ytecho - 0.61 * e + 0.1, z]
+def mesa_redonda_re4(P, x, y, z, diam=0.8):
+    e = diam / 0.18
+    return importar_obj(P, f'{RE4P}/r201_67/pieza.obj', (x, y, z), escala=e, prefijo='re4')
+def consola_re4(P, x, y, z, nx, nz, largo=1.16):
+    """consola con cajón (r208): frente del cajón hacia (nx, nz)"""
+    e = largo / 1.94; g = np.degrees(np.arctan2(-nz, nx))          # el modelo mira a +x
+    return importar_obj(P, f'{RE4P}/r208_57/pieza.obj', (x, y, z), giro=g, escala=e, prefijo='re4')
+def antorcha_re4(P, x, y, z, nx, nz, escala=2.5):
+    """antorcha de pared con jaula (r201): placa en la pared, mirando a (nx, nz); devuelve la luz"""
+    g = np.degrees(np.arctan2(-nz, nx)); d = 0.164 * escala
+    importar_obj(P, f'{RE4P}/r201_69/pieza.obj', (x + nx * d / 2, y, z + nz * d / 2), giro=g, escala=escala, prefijo='re4')
+    return [x + nx * d * 0.8, y + 0.2 * escala, z + nz * d * 0.8]
+def arana_re4(P, x, ytecho, z, diam=1.0):
+    """araña de hierro con velas del castillo (r208) colgada del techo; devuelve la luz"""
+    e = diam / 0.53
+    importar_obj(P, f'{RE4P}/r208_126/pieza.obj', (x, ytecho - 0.53 * e, z), escala=e, prefijo='re4')
+    return [x, ytecho - 0.53 * e * 0.6, z]
+def macetero_uc(P, x, y, z, escala=0.8):
+    """macetero de piedra de UC (el del mirador de la terraza)"""
+    return importar_obj(P, f'{RE4P}/naranjo/pieza.obj', (x, y, z), escala=escala, prefijo='uc')
