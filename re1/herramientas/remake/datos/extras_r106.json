@@ -572,6 +572,20 @@
     -6.9
    ],
    "mat": "portrate01|glass_04_b"
+  },
+  {
+   "que": "cuadro-puerta: restos encima del lienzo (triángulos de la pintura troceada de UC y la franja de pared delante), los tapa el entablamento propio",
+   "min": [
+    -1.62,
+    7.5,
+    -7.3
+   ],
+   "max": [
+    1.62,
+    8.6,
+    -6.85
+   ],
+   "mat": "pag_0|wall05"
   }
  ]
 }

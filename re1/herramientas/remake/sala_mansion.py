@@ -13,7 +13,9 @@ TEXF = {'cas_papel_verde': 0.62}
 TEX = dict(papel='cas_papel_verde', zocalo='cas_zocalo', listel='cas_listel', techo='cas_techo_cas', suelo='cas_tablas',
            huella='cas_tablas', tabica='cas_listel', puerta='cas_puerta', marco='cas_listel', pomo='cas_pomo')
 if os.environ.get('TEXJSON'): TEX.update(json.loads(os.environ['TEXJSON'])); TEXF = {}
-for t in set(TEX.values()):
+# por debajo de Y_BAJO (cripta bajo un exterior) otras texturas: TEX_BAJO = {textura de arriba: textura de abajo}
+TEX_BAJO = json.loads(os.environ.get('TEX_BAJO', '{}')); Y_BAJO = float(os.environ.get('Y_BAJO', -1e9))
+for t in set(TEX.values()) | set(TEX_BAJO.values()):
     im = np.asarray(Image.open(f'{CAS}/{t}.png').convert('RGB'), np.float32) * OSC * TEXF.get(t, 1.0)
     Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(f'{out}/{t}.png')
 col = f'/home/claude/re1gc/salas/{r}/colision.obj'
@@ -30,6 +32,7 @@ n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); a = np.linalg.norm(n, axis=1
 TF = floors(col); ALTO = float(os.environ.get('ALTO', 3.0))
 geo = defaultdict(list)
 def tri(m, p, uv, dos=True):
+    if TEX_BAJO and m in TEX_BAJO and np.mean(np.array(p, float)[:, 1]) < Y_BAJO: m = TEX_BAJO[m]
     geo[m].append((np.array(p, float), np.array(uv, float)))
     if dos: geo[m].append((np.array(p, float)[::-1], np.array(uv, float)[::-1]))
 def quad(m, p, uv, dos=True):
@@ -243,6 +246,11 @@ for g, lst in grupo.items():
     if y1 - y0 < 0.3 or u1 - u0 < 0.4:
         for k in lst: tri(TEX['suelo'], T[k], T[k][:, [0, 2]] / E)
         continue
+    if _REC is not None:          # exteriores: el ancho de los peldaños, solo lo pisable (la rampa de colisión es más ancha y asomaba)
+        _F = _REC[1]; _fu = _F @ up; _fv = _F @ ac
+        _y_r = y0 + (y1 - y0) * np.clip((_fu - u0) / max(u1 - u0, 1e-6), 0, 1)
+        _m = (_fu > u0 + 0.05) & (_fu < u1 - 0.05) & (np.abs(_F[:, 1] - _y_r) < 0.3) & (_fv > v0 - 0.1) & (_fv < v1 + 0.1)
+        if _m.sum() > 8: v0, v1 = max(v0, _fv[_m].min() - 0.12), min(v1, _fv[_m].max() + 0.12)
     N = max(2, int(round((y1 - y0) / 0.18))); rise = (y1 - y0) / N; run = (u1 - u0) / N
     def pt(uu, vv, yy): return up * uu + ac * vv + np.array([0, yy, 0])
     for s in range(N):
