@@ -175,8 +175,8 @@ for d in G:
     quad(TEX['puerta'], [P(-W_ / 2, 0, 0.03), P(W_ / 2, 0, 0.03), P(W_ / 2, H_, 0.03), P(-W_ / 2, H_, 0.03)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
     quad(TEX['puerta'], [P(W_ / 2, 0, 0.03), P(-W_ / 2, 0, 0.03), P(-W_ / 2, H_, 0.03), P(W_ / 2, H_, 0.03)], [[1, 0], [0, 0], [0, 1], [1, 1]], dos=False)
     for a0, a1 in ((-W_ / 2 - 0.12, -W_ / 2), (W_ / 2, W_ / 2 + 0.12)):
-        caja(tuple(np.minimum(P(a0, 0, 0.0), P(a1, H_ + 0.1, 0.08))), tuple(np.maximum(P(a0, 0, 0.0), P(a1, H_ + 0.1, 0.08))), TEX['marco'], 0.3)
-    caja(tuple(np.minimum(P(-W_ / 2 - 0.2, H_, 0.0), P(W_ / 2 + 0.2, H_ + 0.22, 0.11))), tuple(np.maximum(P(-W_ / 2 - 0.2, H_, 0.0), P(W_ / 2 + 0.2, H_ + 0.22, 0.11))), TEX['marco'], 0.3)
+        caja(tuple(np.minimum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), tuple(np.maximum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), TEX['marco'], 0.3)          # sin caras coincidentes con la pared ni el suelo (parpadeo)
+    caja(tuple(np.minimum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.22, 0.11))), tuple(np.maximum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.22, 0.11))), TEX['marco'], 0.3)
     for zz in (0.06, 0.0):
         caja(tuple(np.minimum(P(W_ / 2 - 0.16, 0.98, zz), P(W_ / 2 - 0.1, 1.06, zz + 0.05))), tuple(np.maximum(P(W_ / 2 - 0.16, 0.98, zz), P(W_ / 2 - 0.1, 1.06, zz + 0.05))), TEX['pomo'], 0.1)
     npu += 1; print('  puerta', d['dst'], 'en', np.round(o, 2), 'normal', np.round(nn3, 2))

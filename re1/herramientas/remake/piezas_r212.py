@@ -9,7 +9,7 @@ U = '/home/claude/uc/m'
 P = Piezas(sys.argv[1])
 ventana = P.mat('m_ventana', f'{U}/r111/r111_wakuwindow.png', 0.5)
 alf = P.mat('m_alfombra', f'{U}/re5/re5_alfombra.png'); alf2 = P.mat('m_alfombra2', f'{U}/r112/r112_jutan06.png', 0.8)
-hasira = P.mat('m_columna', f'{U}/r108/r108_hasira01.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/re5_madera_osc.png')
+hasira = P.mat('m_columna', f'{U}/r108/r108_hasira01.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/madera_noble_osc.png')
 laton = P.mat('m_laton', f'{U}/r101/cas_laton.png'); hierro = P.mat('m_hierro', f'{U}/r103/cas_hierro.png', 0.55)
 faro = P.mat('m_farol', f'{U}/r111/r111_glass_01_light.png'); pantalla = P.mat('m_pantalla', f'{U}/r101/EO_dentou1b.png')
 marco = P.mat('m_marco', f'{U}/r101/EO_gakubuchi1.png'); c1 = P.mat('m_cuadro1', f'{U}/re5/re5_castillo.png'); c2 = P.mat('m_cuadro2', f'{U}/r108/r108_kaiga06.png')
@@ -56,18 +56,17 @@ def macetero(x, y, z):
     mata(x, y + 0.45, z, 0.9, 0.8)
 
 # ---- pasillo oeste (x -13.4..-12.1, z -4.56..3.64, y 4): ventanales en el muro exterior entre pilastras
-for z in (-3.75, -2.25, -0.75, 0.75):
-    ventanal((-13.4, z), 0.85, 4.75, 2.0, (1, 0))
+# (sin ventanas: este muro da al vestíbulo)
 P.alfombra_tira((-12.75, -4.3), (-12.75, 3.4), 0.75, 4.012, alf)
 for z in (-2.25, 0.75): aplique(-12.1, 5.85, z, -1, 0)
 farol(-12.75, 4.0, -1.5)
 # ---- saloncito (x -11.9..-8.4, z -4.75..1.44): columna, mesa redonda, farol, cuadro sobre el machón
 P.caja((-9.7, 4.0, -1.8), (-9.2, 4.0 + ALTO, -1.2), hasira, 0.6)
 P.caja((-9.76, 4.0, -1.86), (-9.14, 4.25, -1.14), madera_o, 0.3); P.caja((-9.76, 4.0 + ALTO - 0.2, -1.86), (-9.14, 4.0 + ALTO, -1.14), madera_o, 0.3)
-tx, tz = -11.25, -3.75
-P.alfombra((-11.05, -3.85), 1.6, 1.8, 4.012, alf2)
-P.cilindro((tx, tz), 0.5, 4.72, 4.76, madera_o, lados=24); P.torneado((tx, 4.0, tz), 0.72, [(0, 0.22), (0.08, 0.06), (0.5, 0.05), (0.9, 0.07), (1, 0.1)], madera_o, lados=10)
-farol(-10.3, 4.0, -3.2)
+tx, tz = -9.99, -4.22          # mesa en el rincón del sur (donde estaba la silla); el paso desde la entrada queda libre
+P.alfombra((-9.75, -4.0), 1.7, 1.4, 4.012, alf2)
+P.cilindro((tx, tz), 0.45, 4.72, 4.76, madera_o, lados=24); P.torneado((tx, 4.0, tz), 0.72, [(0, 0.22), (0.08, 0.06), (0.5, 0.05), (0.9, 0.07), (1, 0.1)], madera_o, lados=10)
+farol(-10.6, 4.0, -2.6)
 P.cuadro((-11.2, 5.9, -1.6), 0.8, 1.0, (0, -1), c1, marco)
 # ---- pasillo largo (z 2.6..4.0, x -9.4..-1): ventanas al norte y apliques al sur
 for x in (-7.5, -5.0, -2.5): ventanal((x, 4.0), 0.85, 4.75, 2.0, (0, -1))

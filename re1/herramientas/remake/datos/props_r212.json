@@ -1,12 +1,12 @@
 [
  {
-  "que": "silla de la mesa redonda, hacia la esquina",
+  "que": "silla junto a la mesa, contra el muro del rinc\u00f3n",
   "uc": "r106",
   "mat": "r106_chair",
   "pos": [
-   -10.5,
+   -9.12,
    4.0,
-   -4.3
+   -3.38
   ],
   "giro": 270
  },
@@ -35,9 +35,9 @@
   "uc": "r104",
   "mat": "r104_jar",
   "pos": [
-   -11.25,
+   -9.99,
    4.76,
-   -3.75
+   -4.22
   ],
   "escala": 0.9
  }

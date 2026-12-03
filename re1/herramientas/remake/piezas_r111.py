@@ -7,7 +7,8 @@ sys.path.insert(0, '/home/claude/re1gc/work')
 from piezas import Piezas
 U = '/home/claude/uc/m'
 P = Piezas(sys.argv[1])
-madera = P.mat('m_madera', f'{U}/re5/re5_madera.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/re5_madera_osc.png')
+madera = P.mat('m_madera', f'{U}/re5/madera_noble.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/madera_noble_osc.png')
+moldura = P.mat('m_moldura', f'{U}/re5/moldura_noble.png')
 panel = P.mat('m_panel', f'{U}/m111r5/cas_zocalo.png'); listel = P.mat('m_listel', f'{U}/m111r5/cas_listel.png')
 laton = P.mat('m_laton', f'{U}/r101/cas_laton.png'); bronce = P.mat('m_bronce', f'{U}/r103/cas_hierro.png', 0.55)
 globo = P.mat('m_globo', f'{U}/m111/cas_globo.png'); pantalla = P.mat('m_pantalla', f'{U}/r101/EO_dentou1b.png')
@@ -16,8 +17,8 @@ alf1 = P.mat('m_alfombra1', f'{U}/re5/re5_alfombra.png'); alf2 = P.mat('m_alfomb
 puerta_a = P.mat('m_puerta_armario', f'{U}/r103/cas_puerta.png')
 from PIL import Image
 im = Image.open(f'{U}/r106/r106_gaku_kaiga_01.png').convert('RGB'); w_, h_ = im.size
-im.crop((int(w_ * 0.02), int(h_ * 0.55), int(w_ * 0.98), int(h_ * 0.98))).resize((256, 256)).save(f'{sys.argv[1]}/_retrato.png')
-retrato = P.mat('m_retrato', f'{sys.argv[1]}/_retrato.png'); mito = P.mat('m_cuadro_mito', f'{U}/r101/EO_kaiga01.png'); puerto = P.mat('m_cuadro_puerto', f'{U}/r101/EO_kaiga02.png')
+im.crop((int(w_ * 0.02), int(h_ * 0.55), int(w_ * 0.98), int(h_ * 0.98))).resize((256, 256)).rotate(90).save(f'{sys.argv[1]}/_retrato.png')
+retrato = P.mat('m_retrato', f'{sys.argv[1]}/_retrato.png'); spencer = P.mat('m_spencer', f'{U}/re5/spencer.png'); mito = P.mat('m_cuadro_mito', f'{U}/r101/EO_kaiga01.png'); puerto = P.mat('m_cuadro_puerto', f'{U}/r101/EO_kaiga02.png')
 # ---- globo terráqueo (REmake: esfera sobre una peana oscura, con aros de latón), centro de la colisión octogonal
 gx, gz = -2.26, -4.76
 P.torneado((gx, 0.0, gz), 1.0, [(0.0, 0.48), (0.08, 0.48), (0.10, 0.40), (0.22, 0.30), (0.40, 0.17), (0.70, 0.13), (0.85, 0.16), (0.95, 0.22), (1.0, 0.22)], bronce, lados=18, uv=(3, 2))
@@ -34,7 +35,7 @@ P.caja((-4.75, 0.0, -6.96), (-1.02, 0.92, -6.54), madera, 0.5, caras=['+z', '-x'
 P.caja((-4.75, 0.0, -6.96), (-1.02, 0.92, -6.54), madera, 0.5, caras=['-z'], m_frente=panel, frente='-z', uv_frente=[[0, 0], [0, 1], [4, 1], [4, 0]])
 P.caja((-4.75, 0.92, -7.0), (-0.98, 0.98, -6.5), madera_o, 0.5)
 for x in (-4.6, -3.65, -2.75, -1.9, -1.1):
-    P.salomonica((x, 0.98, -6.75), 2.32, 0.075, madera_o)
+    P.torneado((x, 0.98, -6.75), 2.32, [(0, 0.11), (0.03, 0.11), (0.045, 0.085), (0.07, 0.075), (0.93, 0.065), (0.95, 0.085), (0.975, 0.11), (1, 0.11)], madera_o, lados=12, uv=(1, 4))
 P.caja((-4.75, 3.30, -7.0), (-0.98, 3.42, -6.5), madera_o, 0.5)
 # rincón (colisión x -4.75..-3.99, z -6.51..-5.84): mesita redonda con jarrón
 P.cilindro((-4.37, -6.17), 0.30, 0.70, 0.74, madera_o, lados=20); P.torneado((-4.37, 0.0, -6.17), 0.70, [(0, 0.16), (0.1, 0.05), (0.5, 0.04), (0.9, 0.06), (1, 0.08)], madera_o, lados=10)
@@ -43,7 +44,7 @@ P.caja((-4.76, 0.0, -7.12), (-4.21, 0.98, -6.98), madera_o, 0.5)          # rema
 # ---- cuadros
 P.cuadro((-3.75, 1.85, -2.76), 0.85, 1.30, (0, -1), retrato, marco)
 P.cuadro((-1.65, 2.05, -2.76), 1.50, 0.95, (0, -1), mito, marco)
-P.cuadro((-4.75, 1.85, -5.55), 0.85, 1.30, (1, 0), retrato, marco)
+P.cuadro((-4.75, 1.85, -5.55), 0.90, 1.25, (1, 0), spencer, marco)
 P.cuadro((3.2, 1.75, -8.27), 2.10, 1.35, (0, 1), puerto, marco)
 # ---- pasillo: alfombra larga
 P.alfombra_tira((-3.9, -7.64), (8.6, -7.64), 0.85, 0.012, alf2)
@@ -55,11 +56,16 @@ for x, y, z, nx, nz in APL:
     P.caja((min(x, ax) - 0.015, y - 0.05, min(z, az) - 0.015), (max(x, ax) + 0.015, y - 0.02, max(z, az) + 0.015), laton, 0.2)
     P.torneado((ax, y - 0.02, az), 0.20, [(0, 0.035), (0.3, 0.08), (0.8, 0.09), (1.0, 0.06)], pantalla, lados=12)
 # ---- fondo del pasillo (colisión x -4.76..-4.21, z -8.27..-7.08): mesita con lámpara
-P.caja((-4.72, 0.72, -8.15), (-4.22, 0.76, -7.15), madera_o, 0.5)
-for xx in (-4.68, -4.27):
-    for zz in (-8.1, -7.2): P.caja((xx - 0.02, 0.0, zz - 0.02), (xx + 0.02, 0.72, zz + 0.02), madera_o, 0.5)
-P.torneado((-4.47, 0.76, -7.65), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
-P.torneado((-4.47, 1.06, -7.65), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
+# escritorio con un cajón (frente hacia el pasillo, +x); el cajón tendrá un objeto
+P.caja((-4.74, 0.72, -8.20), (-4.20, 0.77, -7.10), madera_o, 0.5)          # tablero
+P.caja((-4.70, 0.52, -8.14), (-4.24, 0.72, -7.16), madera, 0.5, caras=['+y', '-y', '+z', '-z', '-x'])          # cuerpo del cajón
+P.caja((-4.25, 0.53, -8.12), (-4.23, 0.71, -7.18), madera_o, 0.5)          # frente del cajón
+P.caja((-4.23, 0.535, -8.12), (-4.215, 0.555, -7.18), moldura, 0.3); P.caja((-4.23, 0.685, -8.12), (-4.215, 0.705, -7.18), moldura, 0.3)
+P.torneado((-4.215, 0.62, -7.65), 0.0, [(0, 0.0)], laton, lados=4) if False else P.caja((-4.215, 0.605, -7.70), (-4.19, 0.635, -7.60), laton, 0.2)          # tirador
+for xx in (-4.68, -4.26):
+    for zz in (-8.12, -7.18): P.torneado((xx, 0.0, zz), 0.52, [(0, 0.022), (0.1, 0.03), (0.2, 0.024), (0.85, 0.032), (1, 0.035)], madera_o, lados=8)
+P.torneado((-4.47, 0.77, -7.65), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
+P.torneado((-4.47, 1.07, -7.65), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
 # lámpara como la del fondo del pasillo sobre el aparador del muro norte, a la izquierda al entrar (en vez del candelabro)
 P.torneado((-0.85, 0.97, -3.1), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
 P.torneado((-0.85, 1.27, -3.1), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
@@ -67,7 +73,7 @@ P.torneado((-0.85, 1.27, -3.1), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14
 from piezas import importar_obj
 P.alfombra((11.6, -5.85), 3.4, 3.6, 0.012, alf1)
 P.cortina((13.82, -8.1), (13.82, -3.6), 0.0, 3.35, damasco, normal=(-1, 0), fondo=0.10)
-P.cortina((10.05, -3.57), (13.8, -3.57), 0.0, 3.35, damasco, normal=(0, -1), fondo=0.10)
+P.cuadro((11.9, 1.8, -3.57), 2.40, 1.80, (0, -1), P.mat('m_cuadro_umbrella', f'{U}/re5/cuadro_umbrella.png'), P.mat('m_marco_oro', f'{U}/r101/EO_gakubuchi1.png'))          # segundo cuadro del emblema, en el muro lateral
 P.caja((13.70, 3.25, -8.12), (14.27, 3.40, -3.57), madera_o, 0.5)          # galería de la cortina
 P.caja((8.8, 3.25, -8.12), (13.75, 3.40, -7.98), madera_o, 0.5)          # cornisa del muro norte
 # cuadro nuevo (muro norte): el emblema tallado en un pedestal, en la montaña nevada

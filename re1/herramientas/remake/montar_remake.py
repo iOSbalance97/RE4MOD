@@ -241,7 +241,8 @@ def montar(r):
             for i, (x0, z0, x1, z1) in enumerate(zs):
                 e = bytearray(0x98); e[0], e[1], e[2] = i, 1, i; e[4], e[5] = 1, 1
                 struct.pack_into('>3f', e, 0x08, -100000.0, 200000.0, 0.0)
-                for k, (x, z) in enumerate(((x0, z0), (x0, z1), (x1, z1), (x1, z0))): struct.pack_into('>2f', e, 0x14 + 8 * k, *txz(r, x, z))
+                for k, (x, z) in enumerate(((x0, z0), (x1, z0), (x1, z1), (x0, z1))):          # orden que pide areaHitCheck_xz4 (interior a la izquierda)
+                    struct.pack_into('>2f', e, 0x14 + 8 * k, *txz(r, x, z))
                 struct.pack_into('>I', e, 0x34, 1); ear += e
             amb['EAR'] = bytes(ear)
         else: amb.pop('EAR')

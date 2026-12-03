@@ -24,7 +24,7 @@
    }
   },
   {
-   "que": "cristal del ventanal del comedor superior: sin \u00e9l queda el ventanal roto (evento: se rompe al pasar la 2\u00aa o 3\u00aa vez)",
+   "que": "cristales: ventanal del comedor superior (se quita en el evento), las otras dos ventanas y el fondo de la cristalera",
    "obj": "/home/claude/re1gc/modelos/cristal_r203/cristal.obj",
    "x": 0.0,
    "y0": 0.0,
@@ -32,7 +32,8 @@
    "giro": 0.0,
    "escala": 1.0,
    "texturas": {
-    "cas_cristal_ventanal": "cas_cristal_ventanal.png"
+    "cas_cristal_ventanal": "cas_cristal_ventanal.png",
+    "r111_stendst": "r111_stendst.png"
    }
   },
   {
@@ -106,5 +107,45 @@
    "mat": "madowaku_ue_c|rale"
   }
  ],
- "evento_ventanal_roto": "Ventanal roto: quitar los modelos 'cristal_r203' y 'marco_ventanal_r203' y la entrada 'marco roto del ventanal' de quitar_final; queda el modelo de UC tal cual (marco roto y el comedor superior detr\u00e1s). Se rompe al pasar la 2\u00aa o 3\u00aa vez."
+ "evento_ventanal_roto": "Ventanal roto: en modelos/cristal_r203/cristal.obj quitar el primer cristal (x -10.98..-9.48, el del ventanal) y quitar el modelo 'marco_ventanal_r203' y la entrada 'marco roto del ventanal' de quitar_final; queda el modelo de UC tal cual (marco roto y el comedor superior detr\u00e1s). Se rompe al pasar la 2\u00aa o 3\u00aa vez.",
+ "mover": [
+  {
+   "que": "maceta con naranjo flotando (mirador)",
+   "min": [
+    -12.0,
+    5.5,
+    4.7
+   ],
+   "max": [
+    -10.6,
+    7.5,
+    6.1
+   ],
+   "mat": "orengepot",
+   "d": [
+    0,
+    -2.69,
+    0
+   ]
+  },
+  {
+   "que": "maceta con naranjo flotando (mirador)",
+   "min": [
+    -7.0,
+    5.5,
+    4.8
+   ],
+   "max": [
+    -5.6,
+    7.5,
+    6.2
+   ],
+   "mat": "orengepot",
+   "d": [
+    0,
+    -2.69,
+    0
+   ]
+  }
+ ]
 }
