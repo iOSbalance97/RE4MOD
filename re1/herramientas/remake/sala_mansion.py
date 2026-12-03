@@ -40,61 +40,72 @@ def caja(p0, p1, m, esc=0.5):
     for (i, j, k, l), ej in (((0, 1, 2, 3), (0, 1)), ((5, 4, 7, 6), (0, 1)), ((4, 0, 3, 7), (2, 1)), ((1, 5, 6, 2), (2, 1)), ((3, 2, 6, 7), (0, 2)), ((4, 5, 1, 0), (0, 2))):
         q = [np.array(P[i], float), np.array(P[j], float), np.array(P[k], float), np.array(P[l], float)]
         quad(m, q, [[q_[ej[0]] / esc, q_[ej[1]] / esc] for q_ in q], dos=False)
-# marcos de puerta tallados (texturas del castillo de RE4): jamba con la pilastra a lo alto, dintel con la cornisa
+# marcos de puerta tallados (texturas del castillo de RE4, igualadas y sin costura: tex/marco_continuo.py):
+# un solo arquitrabe cuyo dibujo corre seguido de la base de una jamba, por el cabezal, a la base de la otra
 MJ, MD = 'cas_marco_jamba', 'cas_marco_dintel'
-for _n, _f in ((MJ, 'marco_jamba'), (MD, 'marco_dintel')):
+for _n, _f in ((MJ, 'marco_perfil'), (MD, 'marco_cornisa')):
     _im = np.asarray(Image.open(f'/home/claude/uc/m/re5/{_f}.png').convert('RGB'), np.float32) * OSC
     Image.fromarray(np.clip(_im, 0, 255).astype(np.uint8)).save(f'{out}/{_n}.png')
-def caja_marco(p0, p1, m, tipo):
-    x0, y0, z0 = p0; x1, y1, z1 = p1
-    Q = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]
-    for (i, j, k, l) in ((0, 1, 2, 3), (5, 4, 7, 6), (4, 0, 3, 7), (1, 5, 6, 2), (3, 2, 6, 7), (4, 5, 1, 0)):
-        q = [np.array(Q[i_], float) for i_ in (i, j, k, l)]
-        e1 = q[1] - q[0]; e2 = q[3] - q[0]
-        if tipo == 'j':          # u a lo ancho de la cara (una franja), v a lo alto en proporción 1:8
-            w_ = max(np.linalg.norm(e1), 1e-4) if abs(e1[1]) < 1e-6 else max(np.linalg.norm(e2), 1e-4)
-            uv = []
-            for q_ in q:
-                h_ = q_ - q[0]; hz = np.array([h_[0], 0, h_[2]])
-                uv.append([np.linalg.norm(hz) / w_, q_[1] / (w_ * 8)])
-        else:          # dintel: la cornisa ocupa el alto (0.26 m) y se repite a lo largo
-            uv = [[(q_[0] + q_[2]) / 0.26, (q_[1] - y0) / (y1 - y0)] for q_ in q]
-        quad(m, q, uv, dos=False)
 def marco_puerta(P, W_, H_, w=0.14, cf=0.08, cr=0.03, c0=0.006):
-    """marco propio de una puerta: arquitrabe a inglete (jambas y cabezal con la pilastra tallada), retornos interior y
-    exterior, plintos abajo y cornisa tallada encima. Sin caras coincidentes ni piezas que se crucen."""
-    a0, a1 = -W_ / 2, W_ / 2; L = lambda n_: max(1, round(n_))
+    """marco propio de una puerta: arquitrabe a inglete con el perfil continuo (u: de fuera a dentro igual en jambas y
+    cabezal, así las molduras casan en el inglete; v: longitud a lo largo del eje del marco, un único recorrido de lado a
+    lado), retornos, plintos y cornisa encima con el mismo tono. Sin caras coincidentes ni piezas que se crucen."""
+    a0, a1 = -W_ / 2, W_ / 2; per = w * 8          # la franja es 1:8
     def Q(m, pts, uv): quad(m, [P(*p_) for p_ in pts], uv, dos=True)
-    rep = lambda lng: L(lng / (w * 8))          # repeticiones enteras de la franja (1:8) a lo largo de la pieza
-    # frente (c = cf): jambas y cabezal a inglete
-    for s_, ai, ao in ((-1, a0, a0 - w), (1, a1, a1 + w)):
-        pts = [(ao, 0, cf), (ai, 0, cf), (ai, H_, cf), (ao, H_ + w, cf)]
-        r_ = rep(H_ + w); Q(MJ, pts if s_ < 0 else pts[::-1], ([[0, 0], [1, 0], [1, r_ * H_ / (H_ + w)], [0, r_]] if s_ < 0 else [[0, r_], [1, r_ * H_ / (H_ + w)], [1, 0], [0, 0]]))
-    r_ = rep(W_ + 2 * w)
-    Q(MJ, [(a0 - w, H_ + w, cf), (a0, H_, cf), (a1, H_, cf), (a1 + w, H_ + w, cf)][::-1], [[0, r_], [1, r_ * (W_ + w) / (W_ + 2 * w)], [1, r_ * w / (W_ + 2 * w)], [0, 0]][::-1])
-    # retornos: interior (hacia la hoja) y exterior (hacia la pared)
-    for a_, sg in ((a0, 1), (a1, -1)):
-        Q(MJ, [(a_, 0, cr), (a_, 0, cf), (a_, H_, cf), (a_, H_, cr)][::sg], [[0.3, 0], [0.6, 0], [0.6, rep(H_)], [0.3, rep(H_)]][::sg])
-        ao = a_ - sg * w
-        Q(MJ, [(ao, 0, cf), (ao, 0, c0), (ao, H_ + w, c0), (ao, H_ + w, cf)][::sg], [[0.3, 0], [0.6, 0], [0.6, rep(H_ + w)], [0.3, rep(H_ + w)]][::sg])
-    Q(MJ, [(a0, H_, cr), (a1, H_, cr), (a1, H_, cf), (a0, H_, cf)], [[0.3, 0], [0.3, rep(W_)], [0.6, rep(W_)], [0.6, 0]])
-    # cornisa tallada sobre el cabezal (de H_+w a H_+w+hc), un poco más ancha y más saliente
+    SJ = H_ + w / 2; SH = W_ + w          # recorrido del eje: jamba izquierda, cabezal, jamba derecha
+    vI = lambda y: y / per
+    vH = lambda x: (SJ + (x - (a0 - w / 2))) / per
+    vD = lambda y: (SJ + SH + (SJ - y)) / per
+    uJ = lambda x, izq: ((x - (a0 - w)) / w) if izq else (((a1 + w) - x) / w)
+    uH = lambda y: (H_ + w - y) / w
+    # frente (c = cf)
+    pts = [(a0 - w, 0, cf), (a0, 0, cf), (a0, H_, cf), (a0 - w, H_ + w, cf)]
+    Q(MJ, pts, [[uJ(p[0], True), vI(p[1])] for p in pts])
+    pts = [(a1, 0, cf), (a1 + w, 0, cf), (a1 + w, H_ + w, cf), (a1, H_, cf)]
+    Q(MJ, pts, [[uJ(p[0], False), vD(p[1])] for p in pts])
+    pts = [(a0, H_, cf), (a1, H_, cf), (a1 + w, H_ + w, cf), (a0 - w, H_ + w, cf)]
+    Q(MJ, pts, [[uH(p[1]), vH(p[0])] for p in pts])
+    # retornos: interior (hacia la hoja) y exterior (hacia la pared), con el filete del borde de la franja
+    for x_, izq, uu in ((a0, True, (0.93, 1.0)), (a1, False, (0.93, 1.0)), (a0 - w, True, (0.0, 0.07)), (a1 + w, False, (0.0, 0.07))):
+        yt = H_ if uu[0] > 0.5 else H_ + w; c_in = cr if uu[0] > 0.5 else c0
+        vf = vI if izq else vD
+        pts = [(x_, 0, c_in), (x_, 0, cf), (x_, yt, cf), (x_, yt, c_in)]
+        Q(MJ, pts, [[uu[0], vf(0)], [uu[1], vf(0)], [uu[1], vf(yt)], [uu[0], vf(yt)]])
+    Q(MJ, [(a0, H_, cr), (a1, H_, cr), (a1, H_, cf), (a0, H_, cf)], [[0.93, vH(a0)], [0.93, vH(a1)], [1.0, vH(a1)], [1.0, vH(a0)]])
+    Q(MJ, [(a0 - w, H_ + w, c0), (a1 + w, H_ + w, c0), (a1 + w, H_ + w, cf), (a0 - w, H_ + w, cf)], [[0.0, vH(a0 - w)], [0.0, vH(a1 + w)], [0.07, vH(a1 + w)], [0.07, vH(a0 - w)]])
+    # cornisa tallada sobre el cabezal, centrada (el motivo arranca simétrico desde el eje de la puerta)
     hc, e = 0.20, 0.05; b0, b1 = H_ + w, H_ + w + hc; x0, x1 = a0 - w - e, a1 + w + e; cc = cf + 0.04
-    nr = L((x1 - x0) / (hc * 2.2))
-    Q(MD, [(x0, b0, cc), (x1, b0, cc), (x1, b1, cc), (x0, b1, cc)], [[0, 0], [nr, 0], [nr, 1], [0, 1]])
-    Q(MD, [(x0, b1, cc), (x1, b1, cc), (x1, b1, c0), (x0, b1, c0)], [[0, 0.9], [nr, 0.9], [nr, 1], [0, 1]])
-    Q(MD, [(x1, b0, c0), (x1, b0, cc), (x0, b0, cc), (x0, b0, c0)], [[0, 0], [nr, 0], [nr, 0.1], [0, 0.1]])
+    npar_ = 2 * max(1, round((x1 - x0) / (hc * 2.3) / 2)) - 1          # pares panel+espejo, impar: el eje de la puerta cae en una junta de espejo
+    pu = (x1 - x0) / npar_; uc = lambda x: (x - x0) / pu
+    Q(MD, [(x0, b0, cc), (x1, b0, cc), (x1, b1, cc), (x0, b1, cc)], [[uc(x0), 0], [uc(x1), 0], [uc(x1), 1], [uc(x0), 1]])
+    Q(MD, [(x0, b1, cc), (x1, b1, cc), (x1, b1, c0), (x0, b1, c0)], [[uc(x0), 0.92], [uc(x1), 0.92], [uc(x1), 1], [uc(x0), 1]])
+    Q(MD, [(x1, b0, c0), (x1, b0, cc), (x0, b0, cc), (x0, b0, c0)], [[uc(x1), 0], [uc(x1), 0.04], [uc(x0), 0.04], [uc(x0), 0]])
     for x_, sg in ((x0, -1), (x1, 1)):
         pts = [(x_, b0, c0), (x_, b0, cc), (x_, b1, cc), (x_, b1, c0)]
-        Q(MD, pts if sg < 0 else pts[::-1], [[0, 0], [0.25, 0], [0.25, 1], [0, 1]] if sg < 0 else [[0, 1], [0.25, 1], [0.25, 0], [0, 0]])
-    # plintos (base de las jambas)
+        Q(MD, pts, [[0.02, 0], [0.02 + (cc - c0) / pu, 0], [0.02 + (cc - c0) / pu, 1], [0.02, 1]])
+    # plintos: bloque liso con las bandas bajas de la cornisa (filete y dentículos), mismo tono
     for ai, ao in ((a0 + 0.005, a0 - w - 0.015), (a1 - 0.005, a1 + w + 0.015)):
         lo, hi = min(ai, ao), max(ai, ao); cp = cf + 0.015; hp = 0.26
-        Q(MD, [(lo, 0.002, cp), (hi, 0.002, cp), (hi, hp, cp), (lo, hp, cp)], [[0, 0.05], [0.6, 0.05], [0.6, 0.4], [0, 0.4]])
-        Q(MD, [(lo, hp, cp), (hi, hp, cp), (hi, hp, c0), (lo, hp, c0)], [[0, 0.4], [0.6, 0.4], [0.6, 0.45], [0, 0.45]])
-        for x_, sg in ((lo, -1), (hi, 1)):
+        Q(MD, [(lo, 0.002, cp), (hi, 0.002, cp), (hi, hp, cp), (lo, hp, cp)], [[uc(lo), 0.0], [uc(hi), 0.0], [uc(hi), 0.2], [uc(lo), 0.2]])
+        Q(MD, [(lo, hp, cp), (hi, hp, cp), (hi, hp, c0), (lo, hp, c0)], [[uc(lo), 0.2], [uc(hi), 0.2], [uc(hi), 0.22], [uc(lo), 0.22]])
+        for x_ in (lo, hi):
             pts = [(x_, 0.002, c0), (x_, 0.002, cp), (x_, hp, cp), (x_, hp, c0)]
-            Q(MD, pts if sg < 0 else pts[::-1], [[0, 0.05], [0.2, 0.05], [0.2, 0.4], [0, 0.4]] if sg < 0 else [[0, 0.4], [0.2, 0.4], [0.2, 0.05], [0, 0.05]])
+            Q(MD, pts, [[0.02, 0.0], [0.02 + (cp - c0) / pu, 0.0], [0.02 + (cp - c0) / pu, 0.2], [0.02, 0.2]])
+_TOPE = [[float(v) for v in c_.split(',')] for c_ in os.environ.get('TOPE_PAREDES', '').split(';') if c_]          # x0,x1,z0,z1,ymax: muros que no pasan de ymax (foso abierto)
+_TCORTE = [[float(v) for v in c_.split(',')] for c_ in os.environ.get('TECHO_CORTE', '').split(';') if c_]          # x0,x1,zmax: techos recortados a z <= zmax
+def recorte_techo(q):
+    """polígono del techo (3 puntos) recortado contra los planos de TECHO_CORTE; devuelve lista de triángulos"""
+    c_ = q.mean(0)
+    for x0_, x1_, zc_ in _TCORTE:
+        if not (x0_ <= c_[0] <= x1_ or any(x0_ <= p_[0] <= x1_ for p_ in q)): continue
+        pol = []
+        for i_ in range(len(q)):
+            a_, b_ = q[i_], q[(i_ + 1) % len(q)]; ia, ib = a_[2] <= zc_, b_[2] <= zc_
+            if ia: pol.append(a_)
+            if ia != ib: t_ = (zc_ - a_[2]) / (b_[2] - a_[2]); pol.append(a_ + (b_ - a_) * t_)
+        if len(pol) < 3: return []
+        return [np.array([pol[0], pol[k], pol[k + 1]]) for k in range(1, len(pol) - 1)]
+    return [q]
 def techo_y(x, z, yf):
     h = heights(TF, x, z); h = h[h > yf + 0.5]
     return yf + (min(ALTO, h.min() - yf - 0.12) if len(h) else ALTO)
@@ -108,7 +119,8 @@ for t3 in T[plano]:
     if t3[:, 1].mean() > float(os.environ.get('SUELO_MAX', 99)) or t3[:, 1].mean() < float(os.environ.get('SUELO_MIN', -99)): continue
     tri(TEX['suelo'], t3, t3[:, [0, 2]] / E)
     if os.environ.get('SIN_TECHO'): continue          # exterior: cielo abierto
-    q = t3.copy(); q[:, 1] = [techo_y(p[0], p[2], p[1]) for p in t3]; tri(TEX['techo'], q, q[:, [0, 2]] / 1.0)
+    q = t3.copy(); q[:, 1] = [techo_y(p[0], p[2], p[1]) for p in t3]
+    for q_ in recorte_techo(q): tri(TEX['techo'], q_, q_[:, [0, 2]] / 1.0)
 # ---------------- paredes por bandas: zócalo, listel, papel y cornisa
 BANDAS = [(0.0, 0.95, 'zocalo', 0.95), (0.95, 1.03, 'listel', 0.5), (1.03, ALTO - 0.16, 'papel', float(os.environ.get('PAPEL_ESC', 0.9))), (ALTO - 0.16, ALTO + 0.4, 'listel', 0.5)]
 npar = 0
@@ -164,6 +176,8 @@ for t3, nn, _EDG in _MUROS:
         ytop = max(techo_y(q[0] + nh[0] * 0.2, q[2] + nh[2] * 0.2, yf), techo_y(q[0] - nh[0] * 0.2, q[2] - nh[2] * 0.2, yf))
         _hc = [h_ for h_ in _hs if yf < h_ < yf + 1.2]
         if _hc: ytop = max(ytop, max(techo_y(q[0] + sg_ * nh[0] * 0.2, q[2] + sg_ * nh[2] * 0.2, max(_hc)) for sg_ in (1, -1)))          # rampa junto al muro: techo de la rampa
+        for x0_, x1_, z0_, z1_, ym_ in _TOPE:
+            if x0_ <= q[0] <= x1_ and z0_ <= q[2] <= z1_: ytop = min(ytop, ym_)
         cols.append((q, pu, yf, ytop))
     for (q0, p0, y0, t0), (q1, p1, y1, t1) in zip(cols[:-1], cols[1:]):
         for b0, b1, tx, esc in BANDAS:
@@ -188,7 +202,8 @@ for g, lst in grupo.items():
     y0 = P[np.argmin(u), 1]; y1 = P[np.argmax(u), 1]
     for k in lst:
         if os.environ.get('SIN_TECHO'): break
-        c = T[k].mean(0); q = T[k].copy(); q[:, 1] = [techo_y(p[0], p[2], p[1]) for p in T[k]]; tri(TEX['techo'], q, q[:, [0, 2]])
+        c = T[k].mean(0); q = T[k].copy(); q[:, 1] = [techo_y(p[0], p[2], p[1]) for p in T[k]]
+        for q_ in recorte_techo(q): tri(TEX['techo'], q_, q_[:, [0, 2]])
     if y1 - y0 < 0.3 or u1 - u0 < 0.4:
         for k in lst: tri(TEX['suelo'], T[k], T[k][:, [0, 2]] / E)
         continue
@@ -207,7 +222,7 @@ G = [] if os.environ.get('SIN_PUERTAS') else json.load(open('/home/claude/re1gc/
 Wc = [(t3, nn) for t3, nn in zip(T[pared], n[pared])]
 npu = 0
 for d in G:
-    if d['dst'] == r: continue
+    if d['dst'] == r or d['dst'] in os.environ.get('SIN_PUERTA', '').split(','): continue          # SIN_PUERTA: salidas que no son puerta de madera (verjas, etc.)
     Q = np.array(d['quad'], float).reshape(4, 2) / 1000; c = Q.mean(0)
     best = None
     for t3, nn in Wc:

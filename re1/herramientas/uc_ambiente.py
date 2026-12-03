@@ -47,7 +47,7 @@ def luz(base, tipo, id_, mask, pos, radio, col, inten, padre, no, flick=0):
         l[0x6C:0x70] = bytes(col); l[0x70] = flick & 0xFF
     return bytes(l)
 
-def ambiente(rid_orig, llamas, lamparas, horneada=False):
+def ambiente(rid_orig, llamas, lamparas, horneada=False, intensidad=1.0, niebla=None):
     """rid_orig: nombre de la sala original de RE4 (rNNN) cuyo LIT sirve de base"""
     lits = sorted(glob.glob(f'{SCAN}/{rid_orig}/*_LIT.bin'))
     d = open(lits[0], 'rb').read()
@@ -59,6 +59,8 @@ def ambiente(rid_orig, llamas, lamparas, horneada=False):
     env[0xFC:0x100] = bytes((0x3C, 0x38, 0x36, 0x80))               # ambiente de personajes (se ve a Leon)
     if horneada:                                                     # texturas con la luz ya pintada (fondos del REmake): que se vean tal cual
         env[0:4] = bytes((0x60, 0x5E, 0x5C, 0x80)); struct.pack_into('>2f', env, 0x0C, 3500.0, 20000.0)
+    if niebla:                                                       # exteriores: niebla propia (inicio, fin en mm, color RGB)
+        struct.pack_into('>2f', env, 0x0C, float(niebla[0]), float(niebla[1])); env[0x14:0x18] = bytes((*niebla[2], 0x80))
     luces = []
     # luces de Leon de la sala original, más tenues
     leon = [l for l in cuts[0][1] if l[0x1C] == 1 and struct.unpack('>I', l[0x20:0x24])[0] == 0]
@@ -83,10 +85,10 @@ def ambiente(rid_orig, llamas, lamparas, horneada=False):
         if any(np.linalg.norm(np.subtract(p, L[j])) < 1500.0 for j in usadas): continue
         usadas.append(i)
         n_g = sum(1 for q in L if np.linalg.norm(np.subtract(p, q)) < 1500.0)
-        luces.append(luz(ANT, 2, 1, 0x57, (0.0, 300.0, 0.0), 3200.0 + 300.0 * min(n_g, 4), (0xE0, 0x98, 0x58, 0x80), 0.55 + 0.05 * min(n_g, 4), 3, i, flick=0x10))
+        luces.append(luz(ANT, 2, 1, 0x57, (0.0, 300.0, 0.0), (3200.0 + 300.0 * min(n_g, 4)) * min(1.0, 0.5 + intensidad / 2), (0xE0, 0x98, 0x58, 0x80), (0.55 + 0.05 * min(n_g, 4)) * intensidad, 3, i, flick=0x10))
     for p in reparto(lamparas, (24 - min(len(llamas), 10) // 2) if horneada else MAX_LAMPARAS) if len(lamparas) else []:
         if horneada:      # luz tenue y cálida en cada lámpara, farol o candelabro (la sala ya lleva su luz pintada)
-            luces.append(luz(ANT, 2, 1, 0x57, tuple(p), 3600.0, (0xFF, 0xC0, 0x80, 0x80), 0.65, 0, 0, flick=0x04))
+            luces.append(luz(ANT, 2, 1, 0x57, tuple(p), 3600.0 * min(1.0, 0.5 + intensidad / 2), (0xFF, 0xC0, 0x80, 0x80), 0.65 * intensidad, 0, 0, flick=0x04))
         else:
             luces.append(luz(ANT, 2, 1, 0x57, tuple(p), 3500.0, (0xD0, 0xB8, 0x90, 0x80), 0.5, 0, 0, flick=0x04))
     luces = luces[:32]

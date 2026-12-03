@@ -1,11 +1,14 @@
 """piezas_r10b.py: patio y cementerio (r10b) al que se sale desde el vestíbulo, y la cripta de abajo.
-Arriba: rellano y escalera en U junto a la fachada, paseo con verjas de forja del cementerio de RE4 (r108) a los dos
-lados, campo de tumbas y árboles secos, rincón con la estela de la punta de flecha, y el mausoleo con la bajada a la
-cripta. Abajo: cripta de piedra con arcos fajones, sarcófagos tallados y antorchas."""
+Arriba: rellano ante la fachada del vestíbulo y escalera de jardín abierta en U con balaustrada de piedra alrededor de
+un parterre; a la derecha el ala de la galería de los cuadros, con el jardín de la máscara cerrado con verja y la
+puerta de verja (r117). Paseo con verjas de forja del cementerio de RE4 (r108), campo de tumbas, árboles secos y
+bosque en capas hacia la niebla. Al fondo, el monumento del ángel: arco, mosaico del ángel y medallón con el hueco de
+la punta de flecha, y delante el foso con la escalera a la cripta. Abajo: cripta de piedra con arcos fajones,
+sarcófagos tallados y antorchas."""
 import sys, json, os
 import numpy as np
 sys.path.insert(0, '/home/claude/re1gc/work'); sys.path.insert(0, '/home/claude/tools')
-from piezas import Piezas, importar_obj, antorcha_re4, candelero_re4
+from piezas import Piezas, importar_obj, antorcha_re4, candelero_re4, macetero_uc
 from hmap import floors, heights
 U = '/home/claude/uc/m'; M = f'{U}/m10b'; C = '/home/claude/re1gc/castillo'; RP = '/home/claude/re1gc/modelos/re4p'
 OSC = float(os.environ.get('OSCURO', 0.7))
@@ -68,53 +71,221 @@ for (a, b), nrm in SEG.items():
         c = a_ + d * (L / nseg) * (k + 0.5) + nf * 0.36          # la verja (0.74 de fondo) entera fuera del paso
         importar_obj(P, f'{RP}/r108_256/pieza.obj', (c[0], 9.98, c[1]), giro=g, escala=e, prefijo='re4'); NV[0] += 1
 
-# ---------------- muros de piedra del jardín y fachadas de la mansión por encima (los muros bajos los pone sala_mansion)
-EDIF = lambda c: (c[1] > -7.6) or (c[0] < -11.3) or (-10.5 < c[1] < -8.4 and c[0] > -9.8) or (-12.2 < c[1] < -10.2 and c[0] > -6.7 and c[0] < -0.9)
-ALTO = 3.4
-for (a, b), nrm in SEG.items():
-    if es_verja(a, b): continue
-    c = (np.array(a) + np.array(b)) / 2
-    if abs(c[0] + 0.8) < 0.05 and c[1] < -12: continue
-    a_, b_ = np.array(a), np.array(b); dd_ = (b_ - a_) / max(np.linalg.norm(b_ - a_), 1e-6); nin = np.array([-dd_[1], dd_[0]]); mm_ = (a_ + b_) / 2
-    if kd.query(mm_ + nin * 0.4)[0] > kd.query(mm_ - nin * 0.4)[0]: nin = -nin          # hacia el paseo
-    fa = ys(*(a_ + nin * 0.3 + dd_ * 0.05), 11) or 10.0; fb = ys(*(b_ + nin * 0.3 - dd_ * 0.05), 11) or 10.0
-    if max(fa, fb) > 10.1:          # zócalo por fuera hasta el césped (el paseo va más alto que el campo)
-        oa = a_ - nin * 0.025; ob = b_ - nin * 0.025
-        muro(zoc, oa, ob, 9.95, (fa + 0.05, fb + 0.05), 0.95)
-    y0a = 10.0 + ALTO; y0b = 10.0 + ALTO
-    a, b = tuple(a_ - nin * 0.03), tuple(b_ - nin * 0.03)          # fachada 3 cm por detrás del muro de sala_mansion (sin huecos ni parpadeo)
-    nrm = -nin
-    if EDIF(c):          # fachada de piedra con impostas, ventanas y cornisa
-        top = 23.0 if (c[1] > -7.6 or c[0] < -11.3) else 17.5
-        muro(piedra, a, b, (y0a, y0b), top, 2.5)
-        L = np.linalg.norm(np.array(b) - np.array(a)); dd = (np.array(b) - np.array(a)) / max(L, 1e-6); o = nin * 0.012
-        for yy in (top - 0.45, max(y0a, y0b) + 1.2):
-            pa = np.array(a) + o * 1; pb = np.array(b) + o * 1
-            P.caja(tuple(np.minimum([pa[0], yy, pa[1]], [pb[0] + nin[0] * 0.18, yy + 0.3, pb[1] + nin[1] * 0.18])), tuple(np.maximum([pa[0], yy, pa[1]], [pb[0] + nin[0] * 0.18, yy + 0.3, pb[1] + nin[1] * 0.18])), alb, 0.4)
-        for k in range(int(L / 2.6)):
-            q = np.array(a) + dd * (1.3 + 2.6 * k) + nin * 0.02
-            for yv in np.arange(max(y0a, y0b) + 2.0, top - 2.6, 3.6):
-                Q(ventana, (q[0] - dd[0] * 0.55, yv, q[1] - dd[1] * 0.55), (q[0] + dd[0] * 0.55, yv, q[1] + dd[1] * 0.55), (q[0] + dd[0] * 0.55, yv + 2.0, q[1] + dd[1] * 0.55), (q[0] - dd[0] * 0.55, yv + 2.0, q[1] - dd[1] * 0.55), [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
-        roof = np.array(a) + nrm * 4.0, np.array(b) + nrm * 4.0          # faldón de tejado hacia atrás
-        Q(tejado, (a[0], top, a[1]), (b[0], top, b[1]), (roof[1][0], top + 2.2, roof[1][1]), (roof[0][0], top + 2.2, roof[0][1]), [[0, 0], [L / 1.5, 0], [L / 1.5, 3], [0, 3]])
-    else:          # muro del jardín: albardilla encima
-        pa = np.array(a); pb = np.array(b)
-        lo = np.minimum(pa, pb) - 0.13; hi = np.maximum(pa, pb) + 0.13
-        P.caja((lo[0], min(y0a, y0b), lo[1]), (hi[0], max(y0a, y0b) + 0.14, hi[1]), alb, 0.4)
+# ================= jardín abierto: la mansión detrás, escalera de jardín con balaustrada, jardín de la máscara
+balaus = P.mat('pt_balaustre', f'{M}/cas_listel.png', OSC * 0.72); albb = P.mat('pt_albardilla_bal', f'{M}/cas_listel.png', OSC * 0.78)
+losas = P.mat('pt_losas', f'{M}/cas_suelo.png', OSC * 0.9)
+tapia = P.mat('pt_tapiado', f'{M}/cas_zocalo.png', OSC * 0.75)
+def walk(x, z):
+    """altura del paso en (x, z) si es pisable (flood), si no None"""
+    dd, k = kd.query([x, z])
+    return float(FLc[k, 1]) if dd < 0.32 else None
+def prisma_tramo(m, A, B, nrm, hA, hB, y0, y1, ancho, esc=0.8):
+    """prisma a lo largo de A->B (alturas del paso hA, hB), de hX+y0 a hX+y1, centrado ancho/2 a cada lado de la línea"""
+    for s_ in (1, -1):
+        pa, pb = A + nrm * s_ * ancho / 2, B + nrm * s_ * ancho / 2; L = np.linalg.norm(B - A)
+        Q(m, (pa[0], hA + y0, pa[1]), (pb[0], hB + y0, pb[1]), (pb[0], hB + y1, pb[1]), (pa[0], hA + y1, pa[1]), [[0, 0], [L / esc, 0], [L / esc, (y1 - y0) / esc], [0, (y1 - y0) / esc]])
+    for yy_ in (y0, y1):
+        pa, pb, pc, pd = A + nrm * ancho / 2, B + nrm * ancho / 2, B - nrm * ancho / 2, A - nrm * ancho / 2
+        Q(m, (pa[0], hA + yy_, pa[1]), (pb[0], hB + yy_, pb[1]), (pc[0], hB + yy_, pc[1]), (pd[0], hA + yy_, pd[1]), [[0, 0], [np.linalg.norm(B - A) / esc, 0], [np.linalg.norm(B - A) / esc, ancho / esc], [0, ancho / esc]])
+def balaustrada(a, b, lado_paso, suelo_fuera=9.95, machon_ini=True, machon_fin=True, alto=0.98):
+    """balaustrada de piedra sobre el borde del paso: muro de contención por fuera desde el jardín hasta el paso,
+    pretil, balaustres torneados, albardilla siguiendo la pendiente de la escalera y machones con remate"""
+    a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); t = (b - a) / L
+    nrm = np.array([-t[1], t[0]])
+    if nrm @ np.array(lado_paso) < 0: nrm = -nrm          # nrm apunta al paso
+    n_ = max(2, int(np.ceil(L / 0.45)))
+    S = [a + (b - a) * k / n_ for k in range(n_ + 1)]
+    H = []
+    for p in S:
+        h = None
+        for dd in (0.25, 0.4, 0.6, 0.9):
+            h = walk(*(p + nrm * dd))
+            if h is not None: break
+        H.append(h)
+    if all(h is None for h in H): return
+    for k in range(len(H)):          # rellena huecos con el vecino
+        if H[k] is None: H[k] = next((H[j] for j in sorted(range(len(H)), key=lambda j: abs(j - k)) if H[j] is not None))
+    eje = [p - nrm * 0.12 for p in S]          # la balaustrada va por fuera del paso (sin quitar sitio al pasillo)
+    for k in range(n_):
+        A, B = eje[k], eje[k + 1]; hA, hB = H[k], H[k + 1]
+        oa, ob = A - nrm * 0.13, B - nrm * 0.13          # muro de contención por la cara de fuera
+        Q(zoc, (oa[0], suelo_fuera, oa[1]), (ob[0], suelo_fuera, ob[1]), (ob[0], hB + 0.16, ob[1]), (oa[0], hA + 0.16, oa[1]),
+          [[k * L / n_ / 0.95, suelo_fuera / 0.95], [(k + 1) * L / n_ / 0.95, suelo_fuera / 0.95], [(k + 1) * L / n_ / 0.95, (hB + 0.16) / 0.95], [k * L / n_ / 0.95, (hA + 0.16) / 0.95]])
+        prisma_tramo(piedra, A, B, nrm, hA, hB, 0.0, 0.16, 0.26)          # pretil
+        prisma_tramo(albb, A, B, nrm, hA, hB, alto - 0.12, alto, 0.32)          # albardilla
+        nb = max(1, int(round(np.linalg.norm(B - A) / 0.22)))
+        for j in range(nb):
+            f = (j + 0.5) / nb; c = A + (B - A) * f; yy = hA + (hB - hA) * f
+            P.torneado((c[0], yy + 0.16, c[1]), alto - 0.28, [(0, 0.05), (0.10, 0.036), (0.32, 0.072), (0.62, 0.045), (0.85, 0.03), (1, 0.05)], balaus, lados=5, uv=(1, 1))
+    # machones en los extremos y cada ~2.4 m, con bola de remate
+    nm = int(L / 2.4)
+    idx = sorted(set(([0] if machon_ini else []) + ([n_] if machon_fin else []) + [int(round(n_ * q / (nm + 1))) for q in range(1, nm + 1)]))
+    for k in idx:
+        c = eje[k]; h = H[k]
+        P.caja((c[0] - 0.17, suelo_fuera, c[1] - 0.17), (c[0] + 0.17, h + alto + 0.12, c[1] + 0.17), piedra, 0.5)
+        P.caja((c[0] - 0.21, h + alto + 0.12, c[1] - 0.21), (c[0] + 0.21, h + alto + 0.2, c[1] + 0.21), albb, 0.4)
+        P.torneado((c[0], h + alto + 0.2, c[1]), 0.3, [(0, 0.08), (0.25, 0.05), (0.6, 0.11), (0.9, 0.07), (1, 0.0)], balaus, lados=8)
+def verja_re4(a, b, fuera, pilar_ini=False, pilar_fin=False):
+    """verja de forja del cementerio de RE4 (pretil, barrotes y pilares) de a a b, desplazada hacia 'fuera'"""
+    a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); d = (b - a) / L
+    nseg = max(1, int(np.ceil(L / 3.2))); e = (L / nseg) / 3.11
+    g = np.degrees(np.arctan2(-d[1], d[0])); nf = np.array([-d[1], d[0]])
+    if nf @ np.array(fuera) < 0: nf = -nf
+    for k in range(nseg):
+        c = a + d * (L / nseg) * (k + 0.5) + nf * 0.36
+        importar_obj(P, f'{RP}/r108_256/pieza.obj', (c[0], 9.98, c[1]), giro=g, escala=np.array([e, 1.0, 1.0]), prefijo='re4'); NV[0] += 1          # largo a medida, alto entero
+    for p, si in ((a, pilar_ini), (b, pilar_fin)):
+        if si: importar_obj(P, f'{RP}/r108_273/pieza.obj', (p[0] + nf[0] * 0.36, 9.98, p[1] + nf[1] * 0.36), giro=g, escala=1.0, prefijo='re4')
+def ventanas(a, b, nin, y0, y1, paso=2.6, ancho=1.1, alto=2.0, filas=None, saltar=()):
+    a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); dd = (b - a) / L
+    for k in range(int(L / paso)):
+        q = a + dd * (paso / 2 + paso * k) + nin * 0.02
+        if any(abs((q - np.array(sx)) @ dd) < paso * 0.5 for sx in saltar): continue
+        for yv in (filas if filas is not None else np.arange(y0, y1 - alto + 0.01, 3.6)):
+            h = ancho / 2
+            Q(ventana, (q[0] - dd[0] * h, yv, q[1] - dd[1] * h), (q[0] + dd[0] * h, yv, q[1] + dd[1] * h), (q[0] + dd[0] * h, yv + alto, q[1] + dd[1] * h), (q[0] - dd[0] * h, yv + alto, q[1] - dd[1] * h), [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
+            P.caja(tuple(np.minimum([q[0] - dd[0] * (h + 0.1), yv - 0.14, q[1] - dd[1] * (h + 0.1)], [q[0] + dd[0] * (h + 0.1) + nin[0] * 0.14, yv - 0.02, q[1] + dd[1] * (h + 0.1) + nin[1] * 0.14])),
+                   tuple(np.maximum([q[0] - dd[0] * (h + 0.1), yv - 0.14, q[1] - dd[1] * (h + 0.1)], [q[0] + dd[0] * (h + 0.1) + nin[0] * 0.14, yv - 0.02, q[1] + dd[1] * (h + 0.1) + nin[1] * 0.14])), alb, 0.4)          # alféizar
+def imposta(a, b, nin, y, alto=0.22, vuelo=0.16):
+    pa, pb = np.array(a, float), np.array(b, float)
+    lo = np.minimum(pa, pb + nin * vuelo); hi = np.maximum(pa, pb + nin * vuelo)
+    lo2 = np.minimum(lo, np.minimum(pa + nin * vuelo, pb)); hi2 = np.maximum(hi, np.maximum(pa + nin * vuelo, pb))
+    P.caja((lo2[0], y, lo2[1]), (hi2[0], y + alto, hi2[1]), alb, 0.4)
 
-# ---------------- suelo del cementerio (césped) fuera del paseo, y bosque alrededor
-MAU = (-7.65, -5.45, -29.9, -25.06)
-for x0 in np.arange(-24.0, 14.0, 0.5):
-    for z0 in np.arange(-38.0, -12.9, 0.5):
-        if np.hypot(max(0, abs(x0 + 5) - 8), max(0, abs(z0 + 20) - 6)) > 0.01 and (x0 + z0) % 1.0 != 0 and False: pass
+# ---- cuerpo central de la mansión (vestíbulo): fachada en z -7.1 con la puerta del rellano; tres plantas de alto
+ALTO = 3.4
+ZF = -7.07; YT = 23.0
+nin_f = np.array([0.0, -1.0])
+muro(piedra, (-16.0, ZF), (-11.5, ZF), 9.95, YT, 2.5)          # tramo sin muro de colisión: desde el jardín
+muro(piedra, (-11.5, ZF), (-5.8, ZF), 9.95, YT, 2.5)          # 3 cm detrás del muro de sala_mansion, también bajo la escalera
+muro(piedra, (-5.8, ZF), (8.0, ZF), 16.4, YT, 2.5)          # por encima del tejado de la galería
+muro(zoc, (-16.0, ZF - 0.02), (-11.5, ZF - 0.02), 9.95, 10.9, 0.95)
+for y_ in (14.75, YT - 0.45): imposta((-16.0, ZF), (8.0, ZF), nin_f, y_) if y_ > 16 else imposta((-16.0, ZF), (-5.8, ZF), nin_f, y_)
+ventanas((-16.0, ZF), (-5.8, ZF), nin_f, 15.6, YT - 0.6, saltar=[(-6.56, ZF)])
+ventanas((-5.8, ZF), (8.0, ZF), nin_f, 0, 0, filas=[19.2])
+ventanas((-16.0, ZF), (-11.5, ZF), nin_f, 0, 0, filas=[11.2])
+# ventana alta sobre la puerta: óculo con cerco
+P.caja((-7.15, 17.3, ZF - 0.16), (-5.97, 17.45, ZF), alb, 0.4)
+Q(ventana, (-6.98, 17.5, ZF - 0.02), (-6.14, 17.5, ZF - 0.02), (-6.14, 19.6, ZF - 0.02), (-6.98, 19.6, ZF - 0.02), [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
+P.caja((-7.25, YT - 0.2, ZF - 0.3), (8.0, YT + 0.15, ZF + 0.02), alb, 0.4)          # cornisa
+P.caja((-16.0, YT - 0.2, ZF - 0.3), (-7.25, YT + 0.15, ZF + 0.02), alb, 0.4)
+Q(tejado, (-16.2, YT + 0.15, ZF - 0.3), (8.2, YT + 0.15, ZF - 0.3), (8.2, YT + 2.6, ZF + 4.2), (-16.2, YT + 2.6, ZF + 4.2), [[0, 0], [16.3, 0], [16.3, 3.2], [0, 3.2]])
+muro(piedra, (-16.0, ZF), (-16.0, ZF + 6.0), 9.95, YT, 2.5)          # esquina oeste del cuerpo central
+
+# ---- ala de la galería de los cuadros (r117): crujía de una planta alta que sale de la fachada hacia el jardín,
+# a la derecha del rellano; su fachada sur da al jardín de la máscara y tiene el arco tapiado que se abrirá después
+GX0, GX1, GZ, YG = -5.80, 8.0, -9.40, 16.4
+nin_g = np.array([0.0, -1.0])
+muro(piedra, (GX0, GZ), (GX1, GZ), 9.95, YG, 2.5)
+muro(zoc, (GX0, GZ - 0.02), (GX1, GZ - 0.02), 9.95, 10.9, 0.95)
+muro(piedra, (GX0 + 0.02, ZF + 0.06), (GX0 + 0.02, GZ), 9.95, YG, 2.5)          # testero hacia el rellano (entra 6 cm en la fachada: sin rendija en la esquina)
+imposta((GX0, GZ), (GX1, GZ), nin_g, 13.2, 0.18, 0.12)
+P.caja((GX0 - 0.25, YG - 0.2, GZ - 0.3), (GX1, YG + 0.12, GZ + 0.02), alb, 0.4)          # cornisa
+P.caja((GX0 - 0.25, YG - 0.2, GZ), (GX0 + 0.02, YG + 0.12, ZF), alb, 0.4)
+Q(tejado, (GX0 - 0.3, YG + 0.12, GZ - 0.35), (GX1, YG + 0.12, GZ - 0.35), (GX1, 18.5, ZF - 0.03), (GX0 - 0.3, 18.5, ZF - 0.03), [[0, 0], [9, 0], [9, 2.2], [0, 2.2]])          # tejado a un agua contra el vestíbulo
+for xg in (GX0 + 0.02, GX1):
+    P.tri(piedra, [(xg, YG, GZ), (xg, YG, ZF), (xg, 18.5, ZF)], [[0, YG / 2.5], [0.9, YG / 2.5], [0.9, 18.5 / 2.5]], dos=True)
+muro(piedra, (GX1, ZF), (GX1, GZ), 9.95, YG, 2.5)          # testero este
+ventanas((-0.8, GZ), (GX1, GZ), nin_g, 0, 0, paso=2.6, ancho=1.0, alto=2.4, filas=[13.6])
+ventanas((-0.8, GZ), (GX1, GZ), nin_g, 0, 0, paso=2.6, ancho=0.8, alto=1.3, filas=[10.9])
+# arco tapiado en el eje del jardín y de la verja (x -3.05): dovelas de piedra y relleno de mampostería más oscura
+AX, AR, AY = -3.05, 0.85, 12.35
+zA = GZ - 0.03
+muro(tapia, (AX - AR, zA), (AX + AR, zA), 9.95, AY, 0.95)
+pts = [(AX + AR * np.cos(a), AY + AR * np.sin(a)) for a in np.linspace(0, np.pi, 17)]
+for k in range(16):
+    (x0_, y0_), (x1_, y1_) = pts[k], pts[k + 1]
+    P.tri(tapia, [(AX, AY, zA), (x0_, y0_, zA), (x1_, y1_, zA)], [[AX / 0.95, AY / 0.95], [x0_ / 0.95, y0_ / 0.95], [x1_ / 0.95, y1_ / 0.95]], dos=True)
+    a0, a1 = np.pi * k / 16, np.pi * (k + 1) / 16          # dovela: corona de 0.26 de canto y 0.10 de vuelo
+    o0 = (AX + (AR + 0.26) * np.cos(a0), AY + (AR + 0.26) * np.sin(a0)); o1 = (AX + (AR + 0.26) * np.cos(a1), AY + (AR + 0.26) * np.sin(a1))
+    i0 = (AX + AR * np.cos(a0), AY + AR * np.sin(a0)); i1 = (AX + AR * np.cos(a1), AY + AR * np.sin(a1))
+    zf3 = GZ - 0.10
+    Q(alb, (i0[0], i0[1], zf3), (o0[0], o0[1], zf3), (o1[0], o1[1], zf3), (i1[0], i1[1], zf3), [[0, 0], [0.26 / 0.4, 0], [0.26 / 0.4, 0.33], [0, 0.33]])
+    Q(alb, (i0[0], i0[1], GZ), (i0[0], i0[1], zf3), (i1[0], i1[1], zf3), (i1[0], i1[1], GZ), [[0, 0], [0.25, 0], [0.25, 0.33], [0, 0.33]])
+    Q(alb, (o0[0], o0[1], GZ), (o0[0], o0[1], zf3), (o1[0], o1[1], zf3), (o1[0], o1[1], GZ), [[0, 0], [0.25, 0], [0.25, 0.33], [0, 0.33]])
+for s_ in (-1, 1):          # jambas del arco
+    xj = AX + s_ * (AR + 0.13)
+    P.caja((xj - 0.13, 9.95, GZ - 0.10), (xj + 0.13, AY, GZ), alb, 0.4)
+P.caja((AX - 0.16, AY + AR + 0.1, GZ - 0.13), (AX + 0.16, AY + AR + 0.42, GZ), alb, 0.3)          # clave
+
+# ---- balaustradas de la escalera de jardín (en U alrededor del parterre) y del arranque del paseo
+balaustrada((-11.5, -7.15), (-11.5, -12.05), (1, 0))                     # tramo oeste, por fuera
+balaustrada((-9.7, -8.5), (-5.85, -8.5), (0, 1))                          # tramo alto, hacia el parterre
+balaustrada((-9.7, -8.5), (-9.7, -10.4), (-1, 0), machon_ini=False)       # tramo oeste, hacia el parterre
+balaustrada((-11.7, -12.0), (-9.3, -13.0), (0.38, 0.93))                  # pie de la escalera
+balaustrada((-9.3, -13.0), (-7.4, -13.0), (0, 1), machon_ini=False)      # arranque del paseo, lado sur
+balaustrada((-9.7, -10.4), (-7.4, -10.4), (0, -1), machon_ini=False)      # paseo, lado del parterre
+balaustrada((-7.4, -10.4), (-6.6, -10.2), (0.21, -0.98), machon_ini=False)
+# parterre dentro de la U: césped, un macetero grande y setos secos
+macetero_uc(P, -7.75, 9.97, -9.45, 1.2)
+
+# ---- jardín de la máscara: entre el paseo y la galería, cerrado con verja de forja y la puerta de verja a la galería
+verja_re4((-6.6, -10.2), (-4.3, -12.1), (0.63, 0.78))                     # a lo largo del paseo (hacia el jardín)
+_A, _B = np.array([-5.8, GZ - 0.05]), np.array([-6.55, -10.15]); _n = np.array([-(_B - _A)[1], (_B - _A)[0]]) / np.linalg.norm(_B - _A)
+prisma_tramo(piedra, _A, _B, _n, 9.95, 9.95, 0.0, 1.45, 0.26, 2.5)          # tapia baja entre el parterre y el jardín
+prisma_tramo(albb, _A, _B, _n, 9.95, 9.95, 1.45, 1.57, 0.34, 0.5)
+# línea de la verja con la puerta (z -12.1): pilar, puerta de forja (r108_171) de 1.82 m, pilar y machón de esquina
+ZV = -12.1; nfv = np.array([0.0, 1.0])          # hacia el jardín
+GA, GB = -3.95, -2.13
+for xp in (GA - 0.37, GB + 0.37):
+    importar_obj(P, f'{RP}/r108_273/pieza.obj', (xp, 9.98, ZV + 0.37), giro=0, escala=1.0, prefijo='re4')
+pg = importar_obj(P, f'{RP}/r108_171/pieza.obj', ((GA + GB) / 2, 9.98, ZV + 0.37), giro=90, escala=1.0, prefijo='re4')
+# de la puerta a la esquina este: tramo de verja y pilar de esquina
+importar_obj(P, f'{RP}/r108_273/pieza.obj', (-0.62, 9.98, ZV + 0.37), giro=0, escala=1.0, prefijo='re4')          # pilar de esquina
+P.caja((GB + 0.74, 9.98, ZV + 0.2), (-0.99, 10.62, ZV + 0.54), piedra, 0.5)          # pretil entre el pilar de la puerta y el de esquina
+P.caja((GB + 0.70, 10.62, ZV + 0.16), (-0.97, 10.70, ZV + 0.58), alb, 0.4)
+# lado este del jardín y fondo del paseo (x -0.8): verja hasta la galería
+verja_re4((-0.8, ZV + 0.74), (-0.8, GZ), (1, 0))
+verja_re4((-0.8, -13.9), (-0.8, ZV), (1, 0))
+# suelo del jardín: losas del eje (de la verja al arco tapiado) y el pedestal donde estará la máscara
+Q(losas, (-3.6, 9.985, ZV + 0.05), (-2.5, 9.985, ZV + 0.05), (-2.5, 9.985, GZ - 0.05), (-3.6, 9.985, GZ - 0.05), [[-3.6 / 1.4, ZV / 1.4], [-2.5 / 1.4, ZV / 1.4], [-2.5 / 1.4, GZ / 1.4], [-3.6 / 1.4, GZ / 1.4]], dos=False)
+PX_, PZ_ = AX, -10.15
+P.caja((PX_ - 0.32, 9.98, PZ_ - 0.32), (PX_ + 0.32, 10.12, PZ_ + 0.32), alb, 0.4)
+P.torneado((PX_, 10.12, PZ_), 0.82, [(0, 0.2), (0.08, 0.15), (0.2, 0.13), (0.5, 0.1), (0.8, 0.12), (0.92, 0.17), (1, 0.2)], piedra, lados=12)
+P.caja((PX_ - 0.27, 10.94, PZ_ - 0.27), (PX_ + 0.27, 11.02, PZ_ + 0.27), alb, 0.4)
+for x_ in (-4.9, -1.4):
+    macetero_uc(P, x_, 9.97, -9.95, 0.8)
+
+# ---------------- suelo del cementerio y del jardín (césped) fuera del paseo, y bosque en capas hasta la niebla
+MAU = (-8.45, -4.45, -30.45, -25.0)          # foso de la bajada + monumento + losa apartada (sin tumbas)
+FOSO_A = (-6.99, -6.10, -28.2, -25.06)          # boca del foso: ninguna celda de césped la pisa
+MONU = (-8.40, -4.80, -30.40, -28.20)            # planta del monumento: fuera solo las celdas enteras dentro (sin rendijas)
+def libre_suelo(cx, cz):
+    x0, z0 = cx - 0.25, cz - 0.25
+    if x0 < FOSO_A[1] and x0 + 0.5 > FOSO_A[0] and z0 < FOSO_A[3] and z0 + 0.5 > FOSO_A[2]: return False
+    if x0 >= MONU[0] and x0 + 0.5 <= MONU[1] and z0 >= MONU[2] and z0 + 0.5 <= MONU[3]: return False
+    if GX0 - 0.05 < cx < GX1 + 0.1 and GZ - 0.05 < cz < ZF + 0.1: return False          # bajo la galería
+    if -3.62 < cx < -2.48 and ZV < cz < GZ: return False          # losas del jardín
+    if kd.query([cx, cz])[0] < 0.2: return False
+    return cz < ZF
+for x0 in np.arange(-16.0, 9.0, 0.5):
+    for z0 in np.arange(-34.0, -7.0, 0.5):
         cx, cz = x0 + 0.25, z0 + 0.25
-        if MAU[0] - 0.05 < cx < MAU[1] + 0.05 and MAU[2] < cz < MAU[3] + 0.05: continue
-        if kd.query([cx, cz])[0] < 0.2: continue
-        if (z0 > -12.2 and -9.8 < x0 < -0.8) or z0 > -7.3: continue          # bajo la mansión / el anexo
+        if not libre_suelo(cx, cz): continue
         Q(cesped, (x0, 9.97, z0), (x0, 9.97, z0 + 0.5), (x0 + 0.5, 9.97, z0 + 0.5), (x0 + 0.5, 9.97, z0), [[x0 / 2, z0 / 2], [x0 / 2, (z0 + .5) / 2], [(x0 + .5) / 2, (z0 + .5) / 2], [(x0 + .5) / 2, z0 / 2]], dos=False)
-for a, b in (((-24, -38), (14, -38)), ((-24, -38), (-24, -6)), ((14, -38), (14, -6))):
-    a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a)
-    Q(bosque, (a[0], 9.9, a[1]), (b[0], 9.9, b[1]), (b[0], 26.0, b[1]), (a[0], 26.0, a[1]), [[0, 0], [L / 12, 0], [L / 12, 1], [0, 1]])
+for (X0, X1, Z0, Z1) in ((-46, -16, -60, -2), (9, 40, -60, -2), (-16, 9, -60, -34)):          # campo lejano en losas de 6 m (re4room: cada pieza < 32 m)
+    for x0 in np.arange(X0, X1, 6.0):
+        for z0 in np.arange(Z0, Z1, 6.0):
+            x1, z1 = min(x0 + 6.0, X1), min(z0 + 6.0, Z1)
+            Q(cesped, (x0, 9.96, z0), (x0, 9.96, z1), (x1, 9.96, z1), (x1, 9.96, z0), [[x0 / 2, z0 / 2], [x0 / 2, z1 / 2], [x1 / 2, z1 / 2], [x1 / 2, z0 / 2]], dos=False)
+# bosque: tres capas a cada lado, cada vez más lejos y más altas (la niebla se come las de detrás)
+for k, (dist, alto_, u0) in enumerate(((0, 18.0, 0.0), (7, 24.0, 0.37), (15, 30.0, 0.71))):
+    for a, b in (((-24 - dist, -36 - dist), (16 + dist, -36 - dist)), ((-24 - dist, -36 - dist), (-24 - dist, -2.0)), ((16 + dist, -36 - dist), (16 + dist, -2.0))):
+        a = np.array(a, float); b = np.array(b, float); L = np.linalg.norm(b - a); ns = int(np.ceil(L / 6.0)); per = 12 + 3 * k
+        for j in range(ns):          # en tramos de <= 6 m (re4room)
+            pa, pb = a + (b - a) * j / ns, a + (b - a) * (j + 1) / ns; ua, ub = u0 + L * j / ns / per, u0 + L * (j + 1) / ns / per
+            Q(bosque, (pa[0], 9.9, pa[1]), (pb[0], 9.9, pb[1]), (pb[0], 9.9 + alto_, pb[1]), (pa[0], 9.9 + alto_, pa[1]), [[ua, 0], [ub, 0], [ub, 1], [ua, 1]])
+# primera fila de árboles sueltos (planos cruzados) entre las tumbas y el bosque
+ARB = [(-17.5, -12.0, 9.0), (-19.0, -20.5, 10.5), (-16.5, -28.0, 8.5), (-9.0, -33.0, 9.5), (2.0, -33.5, 10.0), (10.5, -27.0, 9.0), (11.5, -17.0, 10.0), (-18.0, -4.5, 9.0)]
+for k in range(18):          # más árboles sueltos al fondo y a los lados, a distintas distancias
+    a_ = rng.uniform(0, 1)
+    if k % 3 == 0: ARB.append((rng.uniform(-22, 14), rng.uniform(-35, -31.5), rng.uniform(8, 12)))
+    elif k % 3 == 1: ARB.append((rng.uniform(-23, -16.5), rng.uniform(-34, -3), rng.uniform(8, 12)))
+    else: ARB.append((rng.uniform(9.5, 15), rng.uniform(-34, -10.5), rng.uniform(8, 12)))
+for x, z, h in ARB:
+    for g_ in (0, 90):
+        d_ = np.array([np.cos(np.radians(g_)), np.sin(np.radians(g_))]) * h * 0.45
+        Q(bosque, (x - d_[0], 9.9, z - d_[1]), (x + d_[0], 9.9, z + d_[1]), (x + d_[0], 9.9 + h, z + d_[1]), (x - d_[0], 9.9 + h, z - d_[1]), [[0.1, 0], [0.45, 0], [0.45, 1], [0.1, 1]])
 
 # ---------------- tumbas y árboles secos (cementerio de RE4), fuera del paseo
 TUMBAS = ['r108_323', 'r108_157', 'r108_151', 'r108_332', 'r108_323', 'r108_157']
@@ -127,100 +298,92 @@ for fila_z in np.arange(-15.6, -30.0, -2.6):
     for x in list(np.arange(-4.4, 3.0, 2.2)) + list(np.arange(-12.6, -7.8, 2.2)):
         xx = x + rng.uniform(-0.3, 0.3); zz = fila_z + rng.uniform(-0.25, 0.25)
         if not libre(xx, zz): continue
-        if rng.random() < 0.25 or NT >= 22: continue
+        if rng.random() < 0.25 or NT >= 17: continue
         m_ = TUMBAS[NT % len(TUMBAS)] if rng.random() > 0.15 else 'r108_330'; NT += 1
         importar_obj(P, f'{RP}/{m_}/pieza.obj', (xx, 9.96 - rng.uniform(0, 0.08), zz), giro=rng.uniform(-14, 14) + (180 if rng.random() < 0.5 else 0), escala=rng.uniform(0.85, 1.05), prefijo='re4')
 for x, z, m_, e in ((4.5, -21.5, 'r108_344', 0.8), (-13.8, -26.0, 'r108_365', 0.85), (2.0, -30.0, 'r108_365', 0.9)):
     importar_obj(P, f'{RP}/{m_}/pieza.obj', (x, 9.9, z), giro=rng.uniform(0, 360), escala=e, prefijo='re4')
 
-# ---------------- mausoleo sobre la bajada a la cripta (frente en z -25.06, puerta x -6.99..-6.1)
-x0, x1, zf, zb = MAU[0], MAU[1], -25.06, MAU[2]; yb = 9.97; ycor = 14.3; ycum = 15.6
-DX0, DX1, DH = -6.99, -6.10, 12.45
-zf2 = zf + 0.005
-muro(piedra, (x0, zf2), (DX0, zf2), yb, ycor); muro(piedra, (DX1, zf2), (x1, zf2), yb, ycor)
-muro(piedra, (DX0, zf2), (DX1, zf2), DH, ycor)
-for a, b in (((x0, zf), (x0, zb)), ((x1, zf), (x1, zb)), ((x0, zb), (x1, zb))): muro(piedra, a, b, yb - 0.6, ycor)
-# frontón
-cx = (x0 + x1) / 2
-P.tri(piedra, [(x0 - 0.1, ycor, zf + 0.02), (x1 + 0.1, ycor, zf + 0.02), (cx, ycum, zf + 0.02)], [[0, 0], [0.9, 0], [0.45, 0.5]], dos=True)
-P.tri(talla, [(cx - 0.55, ycor + 0.15, zf + 0.03), (cx + 0.55, ycor + 0.15, zf + 0.03), (cx, ycor + 0.85, zf + 0.03)], [[0, 0], [1, 0], [0.5, 1]], dos=True)
-P.tri(piedra, [(x0 - 0.1, ycor, zb), (x1 + 0.1, ycor, zb), (cx, ycum, zb)], [[0, 0], [0.9, 0], [0.45, 0.5]], dos=True)
-for s_ in (-1, 1):          # faldones del tejado
-    xe = x0 - 0.15 if s_ < 0 else x1 + 0.15; L = zf + 0.2 - (zb - 0.2)
-    Q(tejado, (xe, ycor - 0.12, zf + 0.25), (cx, ycum + 0.08, zf + 0.25), (cx, ycum + 0.08, zb - 0.25), (xe, ycor - 0.12, zb - 0.25), [[0, 0], [1.2, 0], [1.2, L / 1.2], [0, L / 1.2]])
-P.caja((x0 - 0.12, ycor - 0.25, zf - 0.02), (x1 + 0.12, ycor, zf + 0.16), alb, 0.4)          # cornisa
-for xp in (x0 - 0.06, DX0 - 0.32, DX1 + 0.04, x1 - 0.22):          # pilastras
-    P.caja((xp, yb, zf), (xp + 0.28, ycor - 0.25, zf + 0.12), zoc, 0.5)
-# jambas y arquivolta de la puerta
-for xp in (DX0 - 0.06, DX1 - 0.06): P.caja((xp, yb, zf - 0.02), (xp + 0.12, DH, zf + 0.10), alb, 0.3)
-P.caja((DX0 - 0.18, DH, zf - 0.02), (DX1 + 0.18, DH + 0.32, zf + 0.12), alb, 0.3)
-P.quad(talla, [(DX1 + 0.12, DH + 0.36, zf + 0.125), (DX0 - 0.12, DH + 0.36, zf + 0.125), (DX0 - 0.12, DH + 1.05, zf + 0.125), (DX1 + 0.12, DH + 1.05, zf + 0.125)][::-1], [[0, 0], [1, 0], [1, 1], [0, 1]])
-for s_, xa in ((-1, x0 - 0.25), (1, x1 + 0.05)):          # escalón de entrada a los lados (bordillo)
-    pass
-LUZ.append(antorcha_re4(P, x0 + 0.15, 12.5, zf + 0.12, 0, 1, 2.0)); LUZ.append(antorcha_re4(P, x1 - 0.15, 12.5, zf + 0.12, 0, 1, 2.0))
-
-# ---------------- la estela de la punta de flecha (rincón del cementerio, contra el muro diagonal del fondo)
-def estela(cx, cz, giro):
-    """estela gótica de caliza: basa de dos escalones, cuerpo con remate apuntado y moldura, inscripción grabada y un
-    medallón tallado con el hueco exacto de la punta de flecha (bisel, fondo y paredes)"""
-    est = P.mat('es_piedra', f'{M}/estela_piedra.png', OSC * 1.1); med = P.mat('es_medallon', f'{M}/estela_medallon.png', OSC * 1.1)
-    hue = P.mat('es_hueco', f'{M}/estela_hueco.png', OSC * 0.55); ins = P.mat('es_inscripcion', f'{M}/estela_inscripcion.png', OSC * 1.1)
-    g = np.radians(giro); R = np.array([[np.cos(g), 0, np.sin(g)], [0, 1, 0], [-np.sin(g), 0, np.cos(g)]])
-    y0 = ys(cx, cz, 10.0) or 10.0; O = np.array([cx, y0, cz])
-    W_ = lambda p: tuple(R @ np.array(p, float) + O)
-    def caja(a, b, m, esc=0.5):
-        pts = [W_((x, y, z)) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]
-        p = np.array(pts).reshape(2, 2, 2, 3)
-        caras = [((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)), ((1, 0, 0), (0, 0, 0), (0, 1, 0), (1, 1, 0)), ((0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)),
-                 ((1, 0, 1), (1, 0, 0), (1, 1, 0), (1, 1, 1)), ((0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0))]
-        for cara in caras:
-            q = [p[i, j, k] for i, j, k in cara]; e1 = np.linalg.norm(q[1] - q[0]); e2 = np.linalg.norm(q[3] - q[0])
-            P.quad(m, q, [[0, 0], [e1 / esc, 0], [e1 / esc, e2 / esc], [0, e2 / esc]])
-    caja((-0.52, 0.0, -0.30), (0.52, 0.16, 0.30), est, 0.6)          # basa
-    caja((-0.44, 0.16, -0.25), (0.44, 0.28, 0.25), est, 0.6)
-    caja((-0.40, 0.28, -0.21), (0.40, 0.31, 0.21), est, 0.6)          # bocel
-    # cuerpo: perfil con remate apuntado, extruido (frente z = +0.14, dorso z = -0.14)
-    w, yt, ya, zf_, zb_ = 0.36, 1.50, 1.92, 0.14, -0.14
-    prof = [(-w, 0.31), (w, 0.31), (w, yt)]
-    for k in range(1, 9):          # arco apuntado: dos arcos de radio 2w centrados en los lados opuestos
-        t = k / 9; ang = t * np.arccos(0.5 * 0 + (1 - (ya - yt) ** 2 / (2 * w) ** 2 * 0)) if False else None
-    rr = 2 * w; h_ = np.sqrt(rr ** 2 - w ** 2)
-    for k in range(1, 10):
-        a_ = np.arctan2(h_, w) * k / 10; prof.append((w - rr + rr * np.cos(a_), yt + rr * np.sin(a_) * (ya - yt) / h_))
-    prof.append((0.0, ya))
-    for k in range(9, 0, -1):
-        a_ = np.arctan2(h_, w) * k / 10; prof.append((-(w - rr + rr * np.cos(a_)), yt + rr * np.sin(a_) * (ya - yt) / h_))
-    prof.append((-w, yt))
-    pr = np.array(prof); cen = pr.mean(0)
-    for zz, sg in ((zf_, 1), (zb_, -1)):
-        for i in range(len(pr)):
-            a_, b_ = pr[i], pr[(i + 1) % len(pr)]
-            tri = [W_((cen[0], cen[1], zz)), W_((a_[0], a_[1], zz)), W_((b_[0], b_[1], zz))]
-            uv = [[(cen[0] + w) / 0.8, cen[1] / 0.8], [(a_[0] + w) / 0.8, a_[1] / 0.8], [(b_[0] + w) / 0.8, b_[1] / 0.8]]
-            P.tri(est, tri if sg < 0 else tri[::-1], uv if sg < 0 else uv[::-1])
-    acc = 0
-    for i in range(len(pr)):
-        a_, b_ = pr[i], pr[(i + 1) % len(pr)]; L = np.linalg.norm(b_ - a_)
-        P.quad(est, [W_((a_[0], a_[1], zb_)), W_((b_[0], b_[1], zb_)), W_((b_[0], b_[1], zf_)), W_((a_[0], a_[1], zf_))][::-1], [[acc, 0], [acc + L / 0.6, 0], [acc + L / 0.6, 0.47], [acc, 0.47]][::-1]); acc += L / 0.6
-    # moldura del frente (junquillo a 3.5 cm del borde, 1.5 cm de saliente)
-    zm = zf_ + 0.015; m_ = 0.045
-    inner = np.array([(np.sign(x) * max(abs(x) - m_, 0), y) for x, y in pr])
-    inner[:, 1] = np.clip(inner[:, 1], 0.31 + m_, None); inner[-1][1] = yt; inner[2][1] = yt
-    for i in range(len(inner)):
-        a_, b_ = inner[i], inner[(i + 1) % len(inner)]
-        if i == 0: continue
-        d = b_ - a_; L = np.linalg.norm(d)
-        if L < 1e-4: continue
-        nr = np.array([-d[1], d[0]]) / L * 0.018
-        P.quad(est, [W_((*(a_ - nr), zf_)), W_((*(b_ - nr), zf_)), W_((*(b_ - nr), zm)), W_((*(a_ - nr), zm))], [[0, 0], [L / .3, 0], [L / .3, .05], [0, .05]], dos=True)
-        P.quad(est, [W_((*(a_ - nr), zm)), W_((*(b_ - nr), zm)), W_((*(b_ + nr), zm)), W_((*(a_ + nr), zm))], [[0, 0], [L / .3, 0], [L / .3, .06], [0, .06]], dos=True)
-    # inscripción grabada
-    P.quad(ins, [W_((-0.28, 0.46, zf_ + 0.002)), W_((0.28, 0.46, zf_ + 0.002)), W_((0.28, 0.60, zf_ + 0.002)), W_((-0.28, 0.60, zf_ + 0.002))], [[0, 0], [1, 0], [1, 1], [0, 1]])
-    # medallón con el hueco de la punta de flecha
-    MC = np.array([0.0, 1.08]); MR = 0.255; zd = zf_ + 0.022; prof_h = 0.04
+# ================= monumento del ángel sobre la bajada a la cripta
+# El paseo acaba en el foso de la escalera (z -25.06 a -28.2), abierto en el suelo entre bordillos de piedra. Detrás
+# se alza el monumento: basamento con la inscripción, dos columnas y un arco de medio punto, y dentro del arco el
+# mosaico del ángel, que sostiene el medallón con el hueco de la punta de flecha. La escalera pasa bajo el monumento
+# por una boca con dintel. La losa que cerraba el foso está apartada a un lado (la ruta queda abierta).
+mos = P.mat('mn_angel', f'{M}/angel_mosaico.png', OSC * 1.25)
+est = P.mat('es_piedra', f'{M}/estela_piedra.png', OSC * 1.1); med = P.mat('es_medallon', f'{M}/estela_medallon.png', OSC * 1.1)
+hue = P.mat('es_hueco', f'{M}/estela_hueco.png', OSC * 0.55); ins = P.mat('es_inscripcion', f'{M}/estela_inscripcion.png', OSC * 1.1)
+ZM = -28.20; ZB = -30.40; MX0, MX1 = -8.40, -4.80; MC_X = -6.545          # frente, fondo, lados y eje (centro de la escalera)
+YB = 10.0; YP = 10.62                       # suelo y tablero del basamento
+# foso: bordillos a los lados de la escalera, frente del basamento bajo tierra con la boca y su dintel
+for x0_, x1_ in ((-7.30, -6.995), (-6.095, -5.79)):
+    P.caja((x0_, 9.86, -28.2), (x1_, 10.1, -25.06), alb, 0.4)
+P.caja((-7.12, 9.92, ZM - 0.02), (-5.97, 10.12, ZM + 0.12), alb, 0.4)          # dintel de la boca
+Q(piedra, (-6.99, 9.92, ZM), (-6.10, 9.92, ZM), (-6.10, 9.92, -29.86), (-6.99, 9.92, -29.86), [[0, 0], [0.4, 0], [0.4, 0.7], [0, 0.7]])          # techo del pasadizo
+# basamento
+P.caja((MX0, YB - 0.05, ZB), (MX1, YP, ZM), piedra, 0.6, caras=['+x', '-x', '-z', '+y'])
+Q(piedra, (MX0, YB - 0.05, ZM), (-7.3, YB - 0.05, ZM), (-7.3, YP, ZM), (MX0, YP, ZM), [[0, 0], [0.45, 0], [0.45, 0.28], [0, 0.28]])
+Q(piedra, (-5.79, YB - 0.05, ZM), (MX1, YB - 0.05, ZM), (MX1, YP, ZM), (-5.79, YP, ZM), [[0, 0], [0.45, 0], [0.45, 0.28], [0, 0.28]])
+Q(piedra, (-7.3, 10.12, ZM), (-5.79, 10.12, ZM), (-5.79, YP, ZM), (-7.3, YP, ZM), [[0, 0], [0.6, 0], [0.6, 0.2], [0, 0.2]])
+P.caja((MX0 - 0.08, YP - 0.08, ZB - 0.08), (MX1 + 0.08, YP + 0.04, ZM + 0.08), alb, 0.4)          # moldura del tablero
+Q(ins, (MC_X - 0.62, 10.16, ZM + 0.004), (MC_X + 0.62, 10.16, ZM + 0.004), (MC_X + 0.62, 10.50, ZM + 0.004), (MC_X - 0.62, 10.50, ZM + 0.004), [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
+# cuerpo: muro de fondo del arco (con el mosaico), machones laterales y columnas exentas delante
+ZR = ZM - 0.42                     # plano del mosaico (rehundido)
+YS = YP + 2.95                     # arranque del arco
+R_ = 1.0                           # radio de la luz del arco (mosaico 2.0 x 4.0: de YP a YS + R_ ... se ajusta abajo)
+YC = YP + 3.0                      # centro del medio punto del mosaico (panel de 2 x 4 m: 3 m rectos + 1 m de arco)
+Q(mos, (MC_X - 1.0, YP, ZR), (MC_X + 1.0, YP, ZR), (MC_X + 1.0, YP + 4.0, ZR), (MC_X - 1.0, YP + 4.0, ZR), [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
+# enjutas y muro alrededor del arco (frente del cuerpo, en ZM): tapan las esquinas del panel por encima del arco
+YTOP = YC + R_ + 0.55
+for k in range(20):
+    a0, a1 = np.pi * k / 20, np.pi * (k + 1) / 20
+    p0 = (MC_X + (R_ + 0.0) * np.cos(a0), YC + R_ * np.sin(a0)); p1 = (MC_X + R_ * np.cos(a1), YC + R_ * np.sin(a1))
+    q0 = (MX1 if np.cos(a0) > 0 else MX0, YTOP) if abs(np.cos((a0 + a1) / 2)) > 0.3 else ((p0[0], YTOP))
+    # enjuta como abanico al borde superior
+    P.quad(piedra, [(p0[0], p0[1], ZM), (p1[0], p1[1], ZM), (p1[0], YTOP, ZM), (p0[0], YTOP, ZM)], [[p0[0] / 2.5, p0[1] / 2.5], [p1[0] / 2.5, p1[1] / 2.5], [p1[0] / 2.5, YTOP / 2.5], [p0[0] / 2.5, YTOP / 2.5]], dos=True)
+    # intradós del arco, de ZM a ZR
+    P.quad(alb, [(p0[0], p0[1], ZM), (p1[0], p1[1], ZM), (p1[0], p1[1], ZR), (p0[0], p0[1], ZR)], [[k / 4, 0], [(k + 1) / 4, 0], [(k + 1) / 4, 0.5], [k / 4, 0.5]], dos=True)
+for s_ in (-1, 1):
+    xa, xb = (MX0, MC_X - R_) if s_ < 0 else (MC_X + R_, MX1)
+    P.quad(piedra, [(xa, YP, ZM), (xb, YP, ZM), (xb, YTOP, ZM), (xa, YTOP, ZM)], [[xa / 2.5, YP / 2.5], [xb / 2.5, YP / 2.5], [xb / 2.5, YTOP / 2.5], [xa / 2.5, YTOP / 2.5]], dos=True)
+    xi = MC_X + s_ * R_
+    P.quad(alb, [(xi, YP, ZM), (xi, YC, ZM), (xi, YC, ZR), (xi, YP, ZR)], [[0, 0], [1.5, 0], [1.5, 0.5], [0, 0.5]], dos=True)          # jambas del arco (intradós)
+for a, b in (((MX0, ZM), (MX0, ZB)), ((MX1, ZM), (MX1, ZB)), ((MX0, ZB), (MX1, ZB))):
+    muro(piedra, a, b, YP, YTOP, 2.5)
+Q(piedra, (MX0, YTOP, ZM), (MX1, YTOP, ZM), (MX1, YTOP, ZB), (MX0, YTOP, ZB), [[0, 0], [1.4, 0], [1.4, 0.9], [0, 0.9]])
+# archivolta: dovelas en relieve alrededor de la luz, con clave
+for k in range(15):
+    a0, a1 = np.pi * k / 15, np.pi * (k + 1) / 15
+    r0, r1 = R_ + 0.02, R_ + 0.30; zf_ = ZM + 0.09
+    pi0 = (MC_X + r0 * np.cos(a0), YC + r0 * np.sin(a0)); pi1 = (MC_X + r0 * np.cos(a1), YC + r0 * np.sin(a1))
+    po0 = (MC_X + r1 * np.cos(a0), YC + r1 * np.sin(a0)); po1 = (MC_X + r1 * np.cos(a1), YC + r1 * np.sin(a1))
+    P.quad(alb, [(pi0[0], pi0[1], zf_), (po0[0], po0[1], zf_), (po1[0], po1[1], zf_), (pi1[0], pi1[1], zf_)], [[0, 0], [0.7, 0], [0.7, 0.5], [0, 0.5]], dos=True)
+    P.quad(alb, [(po0[0], po0[1], ZM), (po0[0], po0[1], zf_), (po1[0], po1[1], zf_), (po1[0], po1[1], ZM)], [[0, 0], [0.2, 0], [0.2, 0.5], [0, 0.5]], dos=True)
+P.caja((MC_X - 0.17, YC + R_ + 0.0, ZM), (MC_X + 0.17, YC + R_ + 0.42, ZM + 0.14), talla, 0.4)          # clave tallada
+# columnas exentas sobre plintos, con capitel y entablamento encima
+for xc in (MX0 + 0.42, MX1 - 0.42):
+    zc = ZM + 0.28
+    P.caja((xc - 0.27, YP, zc - 0.27), (xc + 0.27, YP + 0.42, zc + 0.27), alb, 0.4)
+    P.torneado((xc, YP + 0.42, zc), YS - YP - 0.42, [(0, 0.2), (0.04, 0.17), (0.1, 0.16), (0.5, 0.15), (0.92, 0.135), (0.96, 0.16), (1, 0.17)], piedra, lados=12, uv=(1, 2))
+    P.caja((xc - 0.25, YS, zc - 0.25), (xc + 0.25, YS + 0.3, zc + 0.25), talla, 0.35)
+    P.caja((xc - 0.25, YS + 0.3, zc - 0.25), (xc + 0.25, YTOP - 0.05, zc + 0.25), piedra, 0.6)          # pilar hasta la cornisa
+P.caja((MX0 - 0.12, YTOP - 0.05, ZB - 0.12), (MX1 + 0.12, YTOP + 0.28, ZM + 0.6), alb, 0.4)          # cornisa (vuela sobre las columnas)
+# frontón triangular con cruz de remate
+yb_, yc_ = YTOP + 0.28, YTOP + 1.25
+P.tri(piedra, [(MX0 - 0.05, yb_, ZM + 0.5), (MX1 + 0.05, yb_, ZM + 0.5), (MC_X, yc_, ZM + 0.5)], [[0, 0], [1.5, 0], [0.75, 0.4]], dos=True)
+P.tri(piedra, [(MX0 - 0.05, yb_, ZB - 0.05), (MX1 + 0.05, yb_, ZB - 0.05), (MC_X, yc_, ZB - 0.05)], [[0, 0], [1.5, 0], [0.75, 0.4]], dos=True)
+for s_ in (-1, 1):
+    xe = MX0 - 0.15 if s_ < 0 else MX1 + 0.15; Lr = (ZM + 0.6) - (ZB - 0.15)
+    Q(tejado, (xe, yb_ - 0.04, ZM + 0.62), (MC_X, yc_ + 0.06, ZM + 0.62), (MC_X, yc_ + 0.06, ZB - 0.15), (xe, yb_ - 0.04, ZB - 0.15), [[0, 0], [1.3, 0], [1.3, Lr / 1.2], [0, Lr / 1.2]])
+P.caja((MC_X - 0.05, yc_, ZM + 0.45), (MC_X + 0.05, yc_ + 0.75, ZM + 0.55), alb, 0.3)
+P.caja((MC_X - 0.25, yc_ + 0.42, ZM + 0.45), (MC_X + 0.25, yc_ + 0.52, ZM + 0.55), alb, 0.3)
+# medallón de piedra con el hueco de la punta de flecha, sobre el pecho del ángel (en sus manos)
+def medallon(O, MR=0.255, zgros=0.06):
+    """medallón en el plano z = O[2] (mirando a +z), centro O; relieve de anillos, canto, bisel y hueco de 4 cm"""
+    MC = np.array([O[0], O[1]]); z0 = O[2]; zd = z0 + zgros; prof_h = 0.04
+    W_ = lambda p, z: (p[0], p[1], z)
     hz = np.array([(0, 1.0), (0.48, -0.30), (0.40, -0.52), (0.14, -0.28), (0.14, -0.85), (0.0, -0.92), (-0.14, -0.85), (-0.14, -0.28), (-0.40, -0.52), (-0.48, -0.30)])
-    ES = MR * 0.37 / 1.0
-    pts = []; per = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([hz, hz[:1]]), axis=0), axis=1))]
+    ES = MR * 0.37
+    pts = []
     for k in range(len(hz)):
         a_, b_ = hz[k], hz[(k + 1) % len(hz)]; ns = max(2, int(np.linalg.norm(b_ - a_) / 0.04))
         for s in range(ns): pts.append(a_ + (b_ - a_) * s / ns)
@@ -230,31 +393,38 @@ def estela(cx, cz, giro):
     for i in range(len(pts)):
         j = (i + 1) % len(pts)
         A, B, Cc, D = out[i], out[j], pts[j], pts[i]
-        P.quad(med, [W_((*(MC + A), zd)), W_((*(MC + B), zd)), W_((*(MC + Cc), zd)), W_((*(MC + D), zd))][::-1], [uvm(A), uvm(B), uvm(Cc), uvm(D)][::-1])
-    # canto del medallón
+        P.quad(med, [W_(MC + A, zd), W_(MC + B, zd), W_(MC + Cc, zd), W_(MC + D, zd)], [uvm(A), uvm(B), uvm(Cc), uvm(D)], dos=True)
     for i in range(48):
         a0, a1 = 2 * np.pi * i / 48, 2 * np.pi * (i + 1) / 48
         A = MC + MR * np.array([np.cos(a0), np.sin(a0)]); B = MC + MR * np.array([np.cos(a1), np.sin(a1)])
-        P.quad(est, [W_((*A, zf_)), W_((*B, zf_)), W_((*B, zd)), W_((*A, zd))][::-1], [[i / 12, 0], [(i + 1) / 12, 0], [(i + 1) / 12, .03], [i / 12, .03]][::-1])
-    # bisel de 6 mm, paredes del hueco y fondo
+        P.quad(est, [W_(A, z0), W_(B, z0), W_(B, zd), W_(A, zd)], [[i / 12, 0], [(i + 1) / 12, 0], [(i + 1) / 12, .03], [i / 12, .03]], dos=True)
     bis = pts * 0.93; zfondo = zd - prof_h
     for i in range(len(pts)):
         j = (i + 1) % len(pts)
-        P.quad(hue, [W_((*(MC + pts[i]), zd)), W_((*(MC + pts[j]), zd)), W_((*(MC + bis[j]), zd - 0.006)), W_((*(MC + bis[i]), zd - 0.006))], [[i / 20, 0], [(i + 1) / 20, 0], [(i + 1) / 20, .05], [i / 20, .05]])
-        P.quad(hue, [W_((*(MC + bis[i]), zd - 0.006)), W_((*(MC + bis[j]), zd - 0.006)), W_((*(MC + bis[j] * 0.97), zfondo)), W_((*(MC + bis[i] * 0.97), zfondo))], [[i / 20, .05], [(i + 1) / 20, .05], [(i + 1) / 20, .3], [i / 20, .3]])
-        P.tri(hue, [W_((*MC, zfondo)), W_((*(MC + bis[i] * 0.97), zfondo)), W_((*(MC + bis[j] * 0.97), zfondo))][::-1], [[0.5, 0.5], [0.5 + bis[i][0], 0.5 + bis[i][1]], [0.5 + bis[j][0], 0.5 + bis[j][1]]][::-1])
-    # remate: pináculo con bola en la punta
-    tp = W_((0, ya - 0.02, 0)); P.torneado(tp, 0.16, [(0, 0.05), (0.3, 0.035), (0.6, 0.055), (0.85, 0.05), (1, 0.0)], est, lados=10)
-    cb = R @ np.array([0.62, 0, 0.42]); CAJAS.append((cx - abs(cb[0]), cx + abs(cb[0]), cz - abs(cb[2]), cz + abs(cb[2]), y0, y0 + 2.1))
-    return W_((0, 1.08, zd + 0.05))
-# contra el muro de (-11.16,-22.37) a (-9.15,-22.64): normal hacia el rincón (0.13, 0.99)
-pe = estela(-10.12, -22.12, np.degrees(np.arctan2(0.13, 0.99)))
-LUZ.append([pe[0], pe[1] + 1.3, pe[2] + 0.6])          # luz tenue sobre la estela
+        P.quad(hue, [W_(MC + pts[i], zd), W_(MC + pts[j], zd), W_(MC + bis[j], zd - 0.006), W_(MC + bis[i], zd - 0.006)], [[i / 20, 0], [(i + 1) / 20, 0], [(i + 1) / 20, .05], [i / 20, .05]], dos=True)
+        P.quad(hue, [W_(MC + bis[i], zd - 0.006), W_(MC + bis[j], zd - 0.006), W_(MC + bis[j] * 0.97, zfondo), W_(MC + bis[i] * 0.97, zfondo)], [[i / 20, .05], [(i + 1) / 20, .05], [(i + 1) / 20, .3], [i / 20, .3]], dos=True)
+        P.tri(hue, [W_(MC, zfondo), W_(MC + bis[i] * 0.97, zfondo), W_(MC + bis[j] * 0.97, zfondo)], [[0.5, 0.5], [0.5 + bis[i][0], 0.5 + bis[i][1]], [0.5 + bis[j][0], 0.5 + bis[j][1]]], dos=True)
+    return (MC[0], MC[1], zd + 0.05)
+pm = medallon((MC_X, YP + 1.0, ZR + 0.004))
+# antorchas en los costados del monumento y luz tenue sobre el medallón
+LUZ.append(antorcha_re4(P, MX0, YP + 1.9, ZM - 1.0, -1, 0, 2.0)); LUZ.append(antorcha_re4(P, MX1, YP + 1.9, ZM - 1.0, 1, 0, 2.0))
+LUZ.append([pm[0], pm[1] + 0.9, pm[2] + 1.2])
+# la losa que tapaba el foso, apartada sobre el césped junto al foso (con su cruz en relieve)
+SLX, SLZ = -5.05, -26.75
+P.caja((SLX - 0.55, 9.97, SLZ - 1.62), (SLX + 0.55, 10.15, SLZ + 1.62), est, 0.5)
+P.caja((SLX - 0.06, 10.15, SLZ - 1.1), (SLX + 0.06, 10.19, SLZ + 1.1), est, 0.3); P.caja((SLX - 0.35, 10.15, SLZ + 0.45), (SLX + 0.35, 10.19, SLZ + 0.57), est, 0.3)
 
-# ---------------- antorchas del patio
-for x, z, nx, nz in ((-8.3, -7.16, 0, -1), (-4.6, -12.12, 0, -1), (-11.48, -10.8, 1, 0)):
-    yb_ = ys(x + nx * 0.4, z + nz * 0.4, 11) or 10.0
+# ---------------- rincón del fondo: tumba abierta con la lápida rota (sitio para que salga un zombi)
+importar_obj(P, f'{RP}/r108_321/pieza.obj', (-10.15, 9.97, -21.75), giro=np.degrees(np.arctan2(0.13, 0.99)) + 180, escala=1.0, prefijo='re4')
+importar_obj(P, f'{RP}/r108_330/pieza.obj', (-10.75, 9.95, -22.25), giro=25, escala=1.0, prefijo='re4')
+CAJAS.append((-10.65, -9.65, -22.45, -21.05, 9.97, 10.45))
+LUZ.append([-10.1, 11.6, -21.0])          # resplandor tenue en el rincón
+
+# ---------------- antorchas: fachada del vestíbulo junto a la puerta, galería y pilares de la verja
+for x, z, nx, nz in ((-8.3, ZF - 0.02, 0, -1), (-4.9, GZ - 0.02, 0, -1), (-1.4, GZ - 0.02, 0, -1)):
+    yb_ = (walk(x + nx * 0.6, z + nz * 0.6) or 10.0)
     LUZ.append(antorcha_re4(P, x, yb_ + 2.1, z, nx, nz, 2.2))
+LUZ.append(antorcha_re4(P, GA - 0.37, 12.1, ZV + 0.0, 0, -1, 2.0))
 
 # ---------------- cripta (y 0): arcos fajones, pilastras, sarcófagos, antorchas
 cr = P.mat('cr_piedra', f'{M}/cas_papel.png', OSC * 0.9); crb = P.mat('cr_sillar', f'{C}/r22a_01_071.png', OSC * 0.8)

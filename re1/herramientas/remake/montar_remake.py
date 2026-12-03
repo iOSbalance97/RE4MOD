@@ -63,6 +63,7 @@ for f_ in (1, 2):
         HUECO[r] = (f_, libres.pop(0)) if libres else (f_, extra.pop(0))
 # salas con lluvia: van al hueco de una sala de tormenta de RE4 y conservan su script (R111Init: lluvia, gotas sobre
 # León, truenos) y sus efectos (EFF) y sonidos; el que ocupaba ese hueco pasa al de la sala con lluvia
+NIEBLA = {'r10b': (2600.0, 17000.0, (0x24, 0x27, 0x2C))}          # cementerio: niebla gris azulada que se come el fondo del bosque
 LLUVIA = {'r203': (1, 0x11), 'r212': (1, 0x12), 'r10b': (1, 0x13)}
 CLON_LLUVIA = {(1, 0x12): (1, 0x11), (1, 0x13): (1, 0x11)}          # el hueco r112 corre el script de tormenta de r111 (mismo módulo de código)
 # zonas a cubierto de las salas con lluvia (mm, coordenadas de la sala): ahí no caen gotas ni salpicaduras
@@ -235,7 +236,7 @@ def montar(r):
     llam = []
     if os.path.exists(fl) and (r == INICIO or bmod != base):
         llam = [tuple(tp(r, np.array(p) * 1000)) for p in json.load(open(fl)).get('llamas', [])]
-    amb, nl, nluz = uc_ambiente.ambiente('r22b', llam, lamp, horneada=True, intensidad=fac)
+    amb, nl, nluz = uc_ambiente.ambiente('r22b', llam, lamp, horneada=True, intensidad=fac, niebla=NIEBLA.get(r))
     if r in LLUVIA:          # áreas de efecto solo donde está a cubierto: el resto, a la intemperie (lluvia y salpicaduras)
         zs = CUBIERTO.get(r, [])
         if zs:
