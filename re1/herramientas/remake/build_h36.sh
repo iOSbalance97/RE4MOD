@@ -16,6 +16,6 @@ case $1 in
   r105) sala r101 r105 1 ../uc_alin/al_r101_r105.json DECIMAR=0 LMAX=1.1 MEJORAR="gaku|kaiga|emily" NIVEL_MIN_MEJ=0.5 ;;
   r103) sala r100 r103 1 ../uc_alin/al_r100_r103.json DECIMAR=0.45 LMAX=1.1 QUITAR_PAREDES_PASO=1 BRILLO=2.6 HUECO_YMAX=6.5 ;;
   r107) sala r103 r107 1 ../uc_alin/al_r103_r107.json DECIMAR=0.6 LMAX=1.1 QUITAR_PAREDES_PASO=1 MEJORAR="gaku|kaiga|emily" NIVEL_MIN_MEJ=0.5 ;;
-  r203) sala r111 r203 2 ../uc_alin/al_r111_r203.json DECIMAR=0.5 LMAX=2.2 ;;
+  r203) sala r111r5 r203 2 ../uc_alin/al_r111_r203.json DECIMAR=0.5 LMAX=2.2 LEJOS=10 ;;
   r204) sala r108 r204 2 ../uc_alin/al_r108_r204.json DECIMAR=0.45 LMAX=1.1 QUITAR_PAREDES_PASO=1 ;;
 esac

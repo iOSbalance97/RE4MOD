@@ -63,7 +63,10 @@ for f_ in (1, 2):
         HUECO[r] = (f_, libres.pop(0)) if libres else (f_, extra.pop(0))
 # salas con lluvia: van al hueco de una sala de tormenta de RE4 y conservan su script (R111Init: lluvia, gotas sobre
 # León, truenos) y sus efectos (EFF) y sonidos; el que ocupaba ese hueco pasa al de la sala con lluvia
-LLUVIA = {'r203': (1, 0x11)}
+LLUVIA = {'r203': (1, 0x11), 'r212': (1, 0x12)}
+CLON_LLUVIA = {(1, 0x12): (1, 0x11)}          # el hueco r112 corre el script de tormenta de r111 (mismo módulo de código)
+# zonas a cubierto de las salas con lluvia (mm, coordenadas de la sala): ahí no caen gotas ni salpicaduras
+CUBIERTO = {'r212': [(-16000.0, -8000.0, -980.0, 6000.0)]}
 for _r, _h in LLUVIA.items():
     if _r in HUECO:
         _otro = [k for k, v in HUECO.items() if v == _h]
@@ -204,7 +207,7 @@ def montar(r):
     sig, snd_rec, snd, body, _ = RI.read_das(BASE[2])          # base ligera (r22b: solo escenario) para no gastar memoria
     entries, rel = RI.parse_body(body)
     if r in LLUVIA:          # efectos y sonidos de la sala de tormenta original (lluvia, gotas, truenos, viento)
-        sig, snd_rec, snd, b2, _ = RI.read_das(src)
+        sig, snd_rec, snd, b2, _ = RI.read_das(f'{ORIG}/St1/r111.das')
         eff = [d for t, d in RI.parse_body(b2)[0] if drs.tag_name(t) == 'EFF'][0]
         entries = [[t, eff if drs.tag_name(t) == 'EFF' else d] for t, d in entries]
     recs = [door_rec(k, *x[:4]) for k, x in enumerate(AEVS.get(r, []))]
@@ -231,7 +234,17 @@ def montar(r):
     if os.path.exists(fl) and (r == INICIO or bmod != base):
         llam = [tuple(tp(r, np.array(p) * 1000)) for p in json.load(open(fl)).get('llamas', [])]
     amb, nl, nluz = uc_ambiente.ambiente('r22b', llam, lamp, horneada=True, intensidad=fac)
-    if r in LLUVIA: amb.pop('EAR')          # sin áreas de efecto: toda la sala a la intemperie (lluvia y salpicaduras)
+    if r in LLUVIA:          # áreas de efecto solo donde está a cubierto: el resto, a la intemperie (lluvia y salpicaduras)
+        zs = CUBIERTO.get(r, [])
+        if zs:
+            ear = bytearray(struct.pack('>II8x', len(zs), 0))
+            for i, (x0, z0, x1, z1) in enumerate(zs):
+                e = bytearray(0x98); e[0], e[1], e[2] = i, 1, i; e[4], e[5] = 1, 1
+                struct.pack_into('>3f', e, 0x08, -100000.0, 200000.0, 0.0)
+                for k, (x, z) in enumerate(((x0, z0), (x0, z1), (x1, z1), (x1, z0))): struct.pack_into('>2f', e, 0x14 + 8 * k, *txz(r, x, z))
+                struct.pack_into('>I', e, 0x34, 1); ear += e
+            amb['EAR'] = bytes(ear)
+        else: amb.pop('EAR')
     new.update(amb)
     done = set(); out = []
     for t, d in entries:
@@ -265,8 +278,9 @@ for pref, f_ in (('st1', 1), ('st2', 2)):
     tmp = f'/tmp/rel_{pref}'; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
     for f in os.listdir(f'{ORIG}/Rel'):
         if f.startswith(pref + '_'): shutil.copy(f'{ORIG}/Rel/{f}', tmp)
+    clon = ','.join('%x=%x' % (d_[1], o_[1]) for d_, o_ in CLON_LLUVIA.items() if d_[0] == f_)
     rr = subprocess.run(['python3', '/home/claude/tools/relpatch.py', tmp, f'{OUT}/Rel', ','.join('%x' % x for x in lst)], capture_output=True, text=True,
-                        env=dict(os.environ, RELPREF=pref))
+                        env=dict(os.environ, RELPREF=pref, CLONAR=clon))
     print(pref, rr.stdout.strip().splitlines()[-1] if rr.stdout else rr.stderr[-500:])
 for k in range(10):
     f = f'{ORIG}/etc/emleon{k:02d}.esl'; d = bytearray(open(f, 'rb').read()); n = 0

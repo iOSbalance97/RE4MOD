@@ -60,6 +60,9 @@ for xx in (-4.68, -4.27):
     for zz in (-8.1, -7.2): P.caja((xx - 0.02, 0.0, zz - 0.02), (xx + 0.02, 0.72, zz + 0.02), madera_o, 0.5)
 P.torneado((-4.47, 0.76, -7.65), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
 P.torneado((-4.47, 1.06, -7.65), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
+# lámpara como la del fondo del pasillo sobre el aparador del muro norte, a la izquierda al entrar (en vez del candelabro)
+P.torneado((-0.85, 0.97, -3.1), 0.32, [(0, 0.08), (0.1, 0.05), (0.8, 0.03), (1, 0.03)], laton, lados=10)
+P.torneado((-0.85, 1.27, -3.1), 0.26, [(0, 0.17), (1, 0.09)], pantalla, lados=14)
 # ---- sala del fondo (x 8.8..14.27, z -8.12..-3.57): sala de arte con estatua
 from piezas import importar_obj
 P.alfombra((11.6, -5.85), 3.4, 3.6, 0.012, alf1)
@@ -74,11 +77,11 @@ foto1 = P.mat('m_foto1', f'{U}/re5/re5_foto1.png')
 P.quad(foto1, [(9.25, 1.45, -8.10), (9.95, 1.45, -8.10), (9.95, 1.97, -8.10), (9.25, 1.97, -8.10)], [[0, 0], [1, 0], [1, 1], [0, 1]])
 # estatua de mármol (UC) sobre pedestal; colisión en eat_cajas (r111)
 marmol = P.mat('m_marmol', f'{U}/re5/re5_yeso.png')
-SX, SZ = 12.1, -5.75
-P.caja((SX - 0.45, 0.0, SZ - 0.45), (SX + 0.45, 0.14, SZ + 0.45), marmol, 0.6)
-P.caja((SX - 0.34, 0.14, SZ - 0.34), (SX + 0.34, 0.92, SZ + 0.34), marmol, 0.6)
-P.caja((SX - 0.42, 0.92, SZ - 0.42), (SX + 0.42, 1.04, SZ + 0.42), marmol, 0.6)
-importar_obj(P, '/home/claude/re1gc/modelos/uc_estatua/props.obj', (SX, 1.04, SZ), giro=-90, escala=1.12, prefijo='est')
+for SX, SZ, G in ((10.95, -5.85, 90), (12.95, -5.85, -90)):          # dos estatuas, una frente a otra
+    P.caja((SX - 0.38, 0.0, SZ - 0.38), (SX + 0.38, 0.12, SZ + 0.38), marmol, 0.6)
+    P.caja((SX - 0.29, 0.12, SZ - 0.29), (SX + 0.29, 0.80, SZ + 0.29), marmol, 0.6)
+    P.caja((SX - 0.36, 0.80, SZ - 0.36), (SX + 0.36, 0.90, SZ + 0.36), marmol, 0.6)
+    importar_obj(P, '/home/claude/re1gc/modelos/uc_estatua/props.obj', (SX, 0.90, SZ), giro=G, escala=0.95, prefijo='est')
 # armario (RE4) contra el muro oeste del fondo, de frente a la sala; muro empapelado detrás (allí la colisión no tiene muro)
 importar_obj(P, '/home/claude/re1gc/modelos/re4/o_et0500/et0500.obj', (9.22, 0.0, -5.94), giro=90, escala=1.0, prefijo='arm', tinte=(0.95, 0.78, 0.6))
 # suelo y techo sobre los huecos que dejan los muebles en la colisión (allí no hay suelo de colisión: sala_mansion no los pone)
@@ -94,9 +97,9 @@ P.quad(zoc_t, [(8.805, 0.0, -4.85), (8.805, 0.0, -7.08), (8.805, 0.95, -7.08), (
 P.quad(papel_t, [(8.805, 0.95, -4.85), (8.805, 0.95, -7.08), (8.805, 3.4, -7.08), (8.805, 3.4, -4.85)], [[0, 0.63], [1.43, 0.63], [1.43, 2.25], [0, 2.25]], dos=True)
 cera = P.mat('m_cera', f'{U}/r112/r112_candl01.png')
 LLAMAS = []
-for cx, y0, cz in ((-0.85, 1.46, -3.1), (-2.32, 1.47, -6.75)):
+for cx, y0, cz in ((-2.32, 1.47, -6.75),):
     for dx, dz, yb in ((0.19, 0, y0), (-0.19, 0, y0), (0, 0.19, y0), (0, -0.19, y0), (0, 0, 1.58 + (y0 - 1.46))):
         P.cilindro((cx + dx, cz + dz), 0.018, yb, yb + 0.14, cera, lados=8); LLAMAS.append([cx + dx, yb + 0.15, cz + dz])
 P.quad(papel_t, [(-4.755, 0.68, -6.52), (-4.755, 0.68, -5.84), (-4.755, 3.38, -5.84), (-4.755, 3.38, -6.52)], [[-6.52 / 1.5, 0.68 / 1.5], [-5.84 / 1.5, 0.68 / 1.5], [-5.84 / 1.5, 3.38 / 1.5], [-6.52 / 1.5, 3.38 / 1.5]], dos=True)
 P.escribir('piezas')
-json.dump({'llamas': LLAMAS, 'lamparas': [[10.9, 2.9, -4.7]], 'apliques': [[x + nx * 0.16, y + 0.05, z + nz * 0.16] for x, y, z, nx, nz in APL] + [[-4.47, 1.2, -7.65]]}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))
+json.dump({'intensidad': 0.55, 'llamas': LLAMAS, 'lamparas': [[10.9, 2.9, -4.7]], 'apliques': [[x + nx * 0.16, y + 0.05, z + nz * 0.16] for x, y, z, nx, nz in APL] + [[-4.47, 1.2, -7.65], [-0.85, 1.41, -3.1]]}, open(f'{sys.argv[1]}/luces_piezas.json', 'w'))

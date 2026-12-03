@@ -64,8 +64,8 @@ farol(-12.75, 4.0, -1.5)
 # ---- saloncito (x -11.9..-8.4, z -4.75..1.44): columna, mesa redonda, farol, cuadro sobre el machón
 P.caja((-9.7, 4.0, -1.8), (-9.2, 4.0 + ALTO, -1.2), hasira, 0.6)
 P.caja((-9.76, 4.0, -1.86), (-9.14, 4.25, -1.14), madera_o, 0.3); P.caja((-9.76, 4.0 + ALTO - 0.2, -1.86), (-9.14, 4.0 + ALTO, -1.14), madera_o, 0.3)
-tx, tz = -10.6, -3.75
-P.alfombra((tx, tz), 2.2, 1.8, 4.012, alf2)
+tx, tz = -11.25, -3.75
+P.alfombra((-11.05, -3.85), 1.6, 1.8, 4.012, alf2)
 P.cilindro((tx, tz), 0.5, 4.72, 4.76, madera_o, lados=24); P.torneado((tx, 4.0, tz), 0.72, [(0, 0.22), (0.08, 0.06), (0.5, 0.05), (0.9, 0.07), (1, 0.1)], madera_o, lados=10)
 farol(-10.3, 4.0, -3.2)
 P.cuadro((-11.2, 5.9, -1.6), 0.8, 1.0, (0, -1), c1, marco)
@@ -142,25 +142,25 @@ PX = -0.98; Z0, Z1 = 2.6, 4.0; YP0, YP1 = 4.0, 6.45
 papel_i = P.mat('m_papel_i', f'{U}/m212r5/cas_papel.png')
 P.quad(papel_i, [(PX - 0.01, YP1, Z1), (PX - 0.01, YP1, Z0), (PX - 0.01, 7.25, Z0), (PX - 0.01, 7.25, Z1)], [[0, 0], [1, 0], [1, 0.6], [0, 0.6]])
 P.quad(fach, [(PX + 0.01, YP1, Z0), (PX + 0.01, YP1, Z1), (PX + 0.01, YTOP, Z1), (PX + 0.01, YTOP, Z0)], [[0, YP1 / 2.5], [0.56, YP1 / 2.5], [0.56, YTOP / 2.5], [0, YTOP / 2.5]])
-P.caja((PX - 0.08, YP1, Z0), (PX + 0.08, YP1 + 0.14, Z1), madera_o, 0.3)          # dintel
+P.caja((PX - 0.08, YP1, Z0 + 0.003), (PX + 0.08, YP1 + 0.14, Z1 - 0.003), madera_o, 0.3, caras=['+x', '-x', '+y', '-y'])          # dintel
 for z_ in (Z0, Z1 - 0.1):
-    P.caja((PX - 0.08, YP0, z_), (PX + 0.08, YP1, z_ + 0.1), madera_o, 0.3)          # jambas
-P.caja((PX - 0.1, 3.99, Z0), (PX + 0.1, 4.03, Z1), piedra, 0.3)          # umbral
+    P.caja((PX - 0.08, YP0, z_ + 0.003), (PX + 0.08, YP1 - 0.002, z_ + 0.097), madera_o, 0.3, caras=['+x', '-x', '+z' if z_ == Z0 else '-z'])          # jambas
+P.caja((PX - 0.1, 3.99, Z0 + 0.003), (PX + 0.1, 4.03, Z1 - 0.003), piedra, 0.3, caras=['+x', '-x', '+y'])          # umbral
 for z_, s_ in ((Z0 + 0.1, 1), (Z1 - 0.1, -1)):          # hojas acristaladas abiertas hacia el pasillo, pegadas a sus muros
     P.quad(puerta_v, [(PX - 0.02, YP0 + 0.02, z_ + 0.02 * s_), (PX - 0.62, YP0 + 0.02, z_ + 0.02 * s_), (PX - 0.62, YP1 - 0.02, z_ + 0.02 * s_), (PX - 0.02, YP1 - 0.02, z_ + 0.02 * s_)],
            [[0.5, 0], [0, 0], [0, 1], [0.5, 1]] if s_ > 0 else [[0.5, 0], [1, 0], [1, 1], [0.5, 1]], dos=True)
 # jardín abajo y bosque alrededor
-for x0 in np.arange(-6.0, 26.0, 4.0):
+for x0 in np.arange(-18.0, 26.0, 4.0):
     for z0 in np.arange(-14.0, 22.0, 4.0):
         P.quad(jardin, [(x0, 0.0, z0), (x0, 0.0, z0 + 4), (x0 + 4, 0.0, z0 + 4), (x0 + 4, 0.0, z0)], [[0, 0], [0, 2], [2, 2], [2, 0]])
-for a, b in (((-6.0, 22.0), (26.0, 22.0)), ((26.0, -14.0), (26.0, 22.0)), ((-6.0, -14.0), (26.0, -14.0)), ((-6.0, -14.0), (-6.0, 22.0))):
+for a, b in (((-18.0, 22.0), (26.0, 22.0)), ((26.0, -14.0), (26.0, 22.0)), ((-18.0, -14.0), (26.0, -14.0)), ((-18.0, -14.0), (-18.0, 22.0))):
     a = np.array(a); b = np.array(b); L = np.linalg.norm(b - a)
     P.quad(bosque, [(a[0], 0.0, a[1]), (b[0], 0.0, b[1]), (b[0], 18.0, b[1]), (a[0], 18.0, a[1])], [[0, 0], [L / 12, 0], [L / 12, 1], [0, 1]], dos=True)
 for x in np.arange(-4.0, 24.0, 2.4):
     for z in (8.5, 12.0): mata(x + rng.uniform(-0.6, 0.6), 0.0, z + rng.uniform(-0.6, 0.6), 2.2, 2.0, 4)
 for z in np.arange(-12.0, 8.0, 2.4): mata(16.0 + rng.uniform(-0.6, 0.6), 0.0, z, 2.2, 2.0, 4)
 # macetas y un farolillo muy tenue en la fachada
-for x, z in ((1.8, 2.85), (6.65, 3.2), (10.2, -3.0), (10.2, 1.5)): macetero(x, ys(x, z) or 3.0, z)
+for x, z in ((1.8, 2.85), (10.25, -6.55), (10.88, -6.6)): macetero(x, ys(x, z) or 3.0, z)          # las dos del fondo, juntas (ahí irá la hierba verde)
 for x, z, nx, nz in ((3.5, 3.22, 0, 1), (9.85, -2.0, 1, 0)):
     y_ = (ys(x + nx * 0.3, z + nz * 0.3) or 3.0) + 2.6
     P.caja((x - 0.05 * abs(nz) - 0.01 * abs(nx), y_ - 0.1, z - 0.05 * abs(nx) - 0.01 * abs(nz)), (x + 0.05 * abs(nz) + 0.03 * abs(nx), y_ + 0.1, z + 0.05 * abs(nx) + 0.03 * abs(nz)), hierro2, 0.2)

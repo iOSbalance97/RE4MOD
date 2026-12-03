@@ -34,6 +34,18 @@
    "texturas": {
     "cas_cristal_ventanal": "cas_cristal_ventanal.png"
    }
+  },
+  {
+   "que": "marco nuevo del ventanal (sin romper); se quita en el evento",
+   "obj": "/home/claude/re1gc/modelos/marco_ventanal_r203/marco.obj",
+   "x": 0.0,
+   "y0": 0.0,
+   "z": 0.0,
+   "giro": 0.0,
+   "escala": 1.0,
+   "texturas": {
+    "cas_marco_ventanal": "cas_marco_ventanal.png"
+   }
   }
  ],
  "quitar_final": [
@@ -78,7 +90,21 @@
     1.8
    ],
    "mat": "r111_door_a|door_nobu"
+  },
+  {
+   "que": "marco roto del ventanal (para el evento se deja)",
+   "min": [
+    -10.96,
+    5.0,
+    0.2
+   ],
+   "max": [
+    -9.5,
+    7.3,
+    0.45
+   ],
+   "mat": "madowaku_ue_c|rale"
   }
  ],
- "evento_ventanal_roto": "Dise\u00f1o del ventanal roto guardado: es el modelo de UC tal cual (marco sin cristal y el comedor superior detr\u00e1s). Para el evento, quitar el modelo 'cristal_r203' (o montar la variante sin \u00e9l) cuando se pase por 2\u00aa/3\u00aa vez."
+ "evento_ventanal_roto": "Ventanal roto: quitar los modelos 'cristal_r203' y 'marco_ventanal_r203' y la entrada 'marco roto del ventanal' de quitar_final; queda el modelo de UC tal cual (marco roto y el comedor superior detr\u00e1s). Se rompe al pasar la 2\u00aa o 3\u00aa vez."
 }

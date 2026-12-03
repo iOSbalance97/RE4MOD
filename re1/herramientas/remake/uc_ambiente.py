@@ -83,7 +83,7 @@ def ambiente(rid_orig, llamas, lamparas, horneada=False, intensidad=1.0):
         if any(np.linalg.norm(np.subtract(p, L[j])) < 1500.0 for j in usadas): continue
         usadas.append(i)
         n_g = sum(1 for q in L if np.linalg.norm(np.subtract(p, q)) < 1500.0)
-        luces.append(luz(ANT, 2, 1, 0x57, (0.0, 300.0, 0.0), 3200.0 + 300.0 * min(n_g, 4), (0xE0, 0x98, 0x58, 0x80), 0.55 + 0.05 * min(n_g, 4), 3, i, flick=0x10))
+        luces.append(luz(ANT, 2, 1, 0x57, (0.0, 300.0, 0.0), (3200.0 + 300.0 * min(n_g, 4)) * min(1.0, 0.5 + intensidad / 2), (0xE0, 0x98, 0x58, 0x80), (0.55 + 0.05 * min(n_g, 4)) * intensidad, 3, i, flick=0x10))
     for p in reparto(lamparas, (24 - min(len(llamas), 10) // 2) if horneada else MAX_LAMPARAS) if len(lamparas) else []:
         if horneada:      # luz tenue y cálida en cada lámpara, farol o candelabro (la sala ya lleva su luz pintada)
             luces.append(luz(ANT, 2, 1, 0x57, tuple(p), 3600.0 * min(1.0, 0.5 + intensidad / 2), (0xFF, 0xC0, 0x80, 0x80), 0.65 * intensidad, 0, 0, flick=0x04))
