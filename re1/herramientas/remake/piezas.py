@@ -164,7 +164,7 @@ class Piezas:
         print(f'{nombre}: {sum(len(l) for l in self.geo.values())} triángulos, {len(self.tex)} texturas')
 
 
-def importar_obj(P, obj, pos, giro=0.0, escala=1.0, oscuro=1.0, prefijo='imp', suelo=True, tinte=None):
+def importar_obj(P, obj, pos, giro=0.0, escala=1.0, oscuro=1.0, prefijo='imp', suelo=True, tinte=None, levantar=None):
     """mete un modelo OBJ ya hecho (pieza de RE4 o de UC) en las piezas: giro en grados sobre Y, escala, y la base
     del modelo (su y mínima) apoyada en pos[1] si suelo; pos es el centro de la base. Devuelve la caja final."""
     base = os.path.dirname(obj); V = []; T = []; mats = {}; cur = None; tex = {}; caras = []
@@ -197,7 +197,7 @@ def importar_obj(P, obj, pos, giro=0.0, escala=1.0, oscuro=1.0, prefijo='imp', s
             if tinte is not None:
                 im = Image.open(f'{P.out}/{nm}.png').convert('RGBA'); a = np.asarray(im, np.float32); a[..., :3] *= np.array(tinte)
                 Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save(f'{P.out}/{nm}.png')
-        P.tri(nm, V[vi], T[ti])
+        P.tri(nm, V[vi] + (np.array([0, levantar[m], 0]) if levantar and m in levantar else 0), T[ti])          # levantar: material -> dy (m) contra caras coplanarias
     return V.min(0), V.max(0)
 
 
@@ -223,7 +223,8 @@ def colgante_re4(P, x, ytecho, z, ancho, eje='x'):
     return [x, ytecho - 0.61 * e + 0.1, z]
 def mesa_redonda_re4(P, x, y, z, diam=0.8):
     e = diam / 0.18
-    return importar_obj(P, f'{RE4P}/r201_67/pieza.obj', (x, y, z), escala=e, prefijo='re4')
+    # la tapa de mármol (t54) es coplanaria con el canto (t25): sube 3 mm para que no parpadee
+    return importar_obj(P, f'{RE4P}/r201_67/pieza.obj', (x, y, z), escala=e, prefijo='re4', levantar={'r201_t54': 0.003})
 def consola_re4(P, x, y, z, nx, nz, largo=1.16):
     """consola con cajón (r208): frente del cajón hacia (nx, nz)"""
     e = largo / 1.94; g = np.degrees(np.arctan2(-nz, nx))          # el modelo mira a +x

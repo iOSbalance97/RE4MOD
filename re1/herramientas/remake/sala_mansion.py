@@ -130,9 +130,30 @@ if os.environ.get('SIN_TECHOS_COL'):          # superficies de colisión que hac
     plano &= ~_tc; rampa &= ~_tc
 E = 1.4
 # ---------------- suelos y techos
+_REC = None
+if os.environ.get('SUELO_RECORTE'):          # exteriores: el suelo de losas solo donde se pisa (el resto lo cubre el césped de piezas)
+    from scipy.spatial import cKDTree as _KD
+    _FL = np.load(os.environ['SUELO_RECORTE']); _REC = (_KD(_FL[:, [0, 2]]), _FL)
+def suelo_recortado(t3, c=0.5):
+    a_, b_, c_ = t3; nn_ = np.cross(b_ - a_, c_ - a_)
+    if abs(nn_[1]) < 1e-9: return
+    x0_, x1_ = t3[:, 0].min(), t3[:, 0].max(); z0_, z1_ = t3[:, 2].min(), t3[:, 2].max()
+    def dentro(px_, pz_):
+        d0 = (b_[0] - a_[0]) * (pz_ - a_[2]) - (b_[2] - a_[2]) * (px_ - a_[0]); d1 = (c_[0] - b_[0]) * (pz_ - b_[2]) - (c_[2] - b_[2]) * (px_ - b_[0]); d2 = (a_[0] - c_[0]) * (pz_ - c_[2]) - (a_[2] - c_[2]) * (px_ - c_[0])
+        return (d0 >= 0 and d1 >= 0 and d2 >= 0) or (d0 <= 0 and d1 <= 0 and d2 <= 0)
+    yof = lambda px_, pz_: a_[1] - (nn_[0] * (px_ - a_[0]) + nn_[2] * (pz_ - a_[2])) / nn_[1]
+    for gx in np.arange(np.floor(x0_ / c) * c, x1_, c):
+        for gz in np.arange(np.floor(z0_ / c) * c, z1_, c):
+            cx_, cz_ = gx + c / 2, gz + c / 2
+            if not dentro(cx_, cz_): continue
+            ks_ = _REC[0].query_ball_point([cx_, cz_], 0.42)          # algún punto pisable cerca y a esa altura
+            if not any(abs(_REC[1][k_, 1] - yof(cx_, cz_)) < 0.35 for k_ in ks_): continue
+            q_ = np.array([[gx, yof(gx, gz), gz], [gx, yof(gx, gz + c), gz + c], [gx + c, yof(gx + c, gz + c), gz + c], [gx + c, yof(gx + c, gz), gz]])
+            quad(TEX['suelo'], q_, q_[:, [0, 2]] / E)
 for t3 in T[plano]:
     if t3[:, 1].mean() > float(os.environ.get('SUELO_MAX', 99)) or t3[:, 1].mean() < float(os.environ.get('SUELO_MIN', -99)): continue
-    tri(TEX['suelo'], t3, t3[:, [0, 2]] / E)
+    if _REC is not None: suelo_recortado(t3)
+    else: tri(TEX['suelo'], t3, t3[:, [0, 2]] / E)
     if os.environ.get('SIN_TECHO'): continue          # exterior: cielo abierto
     q = t3.copy(); q[:, 1] = [techo_y(p[0], p[2], p[1]) for p in t3]
     for q_ in recorte_techo(q): tri(TEX['techo'], q_, q_[:, [0, 2]] / 1.0)

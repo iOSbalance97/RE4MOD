@@ -558,6 +558,20 @@
     -6.8
    ],
    "mat": "wood12|rust01|flame_01|stone25"
+  },
+  {
+   "que": "cuadro-puerta: las piezas del lienzo de UC (troceado a tres fondos, se veía duplicado y con picos) y el cristal sobre él; se pone un lienzo plano y marco propio (marco_cuadro_r106.py)",
+   "min": [
+    -1.08,
+    5.5,
+    -7.3
+   ],
+   "max": [
+    1.08,
+    8.45,
+    -6.9
+   ],
+   "mat": "portrate01|glass_04_b"
   }
  ]
 }
