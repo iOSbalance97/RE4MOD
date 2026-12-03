@@ -8,8 +8,9 @@
    "giro": 0.0,
    "escala": 1.0,
    "texturas": {
-    "r111_door_a": "r111_door_a.png"
-   }
+    "cas_hoja_r203": "cas_hoja_r203.png"
+   },
+   "que": "hojas cerradas de las dos puertas (material propio: el quitar_final de las hojas abiertas de UC no las borra)"
   },
   {
    "obj": "/home/claude/re1gc/modelos/faroles_r203/faroles.obj",

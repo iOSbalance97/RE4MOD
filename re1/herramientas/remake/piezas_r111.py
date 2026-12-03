@@ -7,8 +7,8 @@ sys.path.insert(0, '/home/claude/re1gc/work')
 from piezas import Piezas
 U = '/home/claude/uc/m'
 P = Piezas(sys.argv[1])
-madera = P.mat('m_madera', f'{U}/re5/madera_noble.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/madera_noble_osc.png')
-moldura = P.mat('m_moldura', f'{U}/re5/moldura_noble.png')
+madera = P.mat('m_madera', f'{U}/re5/madera_castillo.png'); madera_o = P.mat('m_madera_osc', f'{U}/re5/madera_castillo_osc.png')
+moldura = P.mat('m_moldura', f'{U}/re5/moldura_castillo.png'); madera_v = P.mat('m_madera_vert', f'{U}/re5/madera_castillo_vert.png')
 panel = P.mat('m_panel', f'{U}/m111r5/cas_zocalo.png'); listel = P.mat('m_listel', f'{U}/m111r5/cas_listel.png')
 laton = P.mat('m_laton', f'{U}/r101/cas_laton.png'); bronce = P.mat('m_bronce', f'{U}/r103/cas_hierro.png', 0.55)
 globo = P.mat('m_globo', f'{U}/m111/cas_globo.png'); pantalla = P.mat('m_pantalla', f'{U}/r101/EO_dentou1b.png')
@@ -35,7 +35,7 @@ P.caja((-4.75, 0.0, -6.96), (-1.02, 0.92, -6.54), madera, 0.5, caras=['+z', '-x'
 P.caja((-4.75, 0.0, -6.96), (-1.02, 0.92, -6.54), madera, 0.5, caras=['-z'], m_frente=panel, frente='-z', uv_frente=[[0, 0], [0, 1], [4, 1], [4, 0]])
 P.caja((-4.75, 0.92, -7.0), (-0.98, 0.98, -6.5), madera_o, 0.5)
 for x in (-4.6, -3.65, -2.75, -1.9, -1.1):
-    P.torneado((x, 0.98, -6.75), 2.32, [(0, 0.11), (0.03, 0.11), (0.045, 0.085), (0.07, 0.075), (0.93, 0.065), (0.95, 0.085), (0.975, 0.11), (1, 0.11)], madera_o, lados=12, uv=(1, 4))
+    P.torneado((x, 0.98, -6.75), 2.32, [(0, 0.11), (0.03, 0.11), (0.045, 0.085), (0.07, 0.075), (0.93, 0.065), (0.95, 0.085), (0.975, 0.11), (1, 0.11)], madera_v, lados=12, uv=(1, 3))
 P.caja((-4.75, 3.30, -7.0), (-0.98, 3.42, -6.5), madera_o, 0.5)
 # rincón (colisión x -4.75..-3.99, z -6.51..-5.84): mesita redonda con jarrón
 P.cilindro((-4.37, -6.17), 0.30, 0.70, 0.74, madera_o, lados=20); P.torneado((-4.37, 0.0, -6.17), 0.70, [(0, 0.16), (0.1, 0.05), (0.5, 0.04), (0.9, 0.06), (1, 0.08)], madera_o, lados=10)

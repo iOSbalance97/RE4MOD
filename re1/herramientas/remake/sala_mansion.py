@@ -40,6 +40,26 @@ def caja(p0, p1, m, esc=0.5):
     for (i, j, k, l), ej in (((0, 1, 2, 3), (0, 1)), ((5, 4, 7, 6), (0, 1)), ((4, 0, 3, 7), (2, 1)), ((1, 5, 6, 2), (2, 1)), ((3, 2, 6, 7), (0, 2)), ((4, 5, 1, 0), (0, 2))):
         q = [np.array(P[i], float), np.array(P[j], float), np.array(P[k], float), np.array(P[l], float)]
         quad(m, q, [[q_[ej[0]] / esc, q_[ej[1]] / esc] for q_ in q], dos=False)
+# marcos de puerta tallados (texturas del castillo de RE4): jamba con la pilastra a lo alto, dintel con la cornisa
+MJ, MD = 'cas_marco_jamba', 'cas_marco_dintel'
+for _n, _f in ((MJ, 'marco_jamba'), (MD, 'marco_dintel')):
+    _im = np.asarray(Image.open(f'/home/claude/uc/m/re5/{_f}.png').convert('RGB'), np.float32) * OSC
+    Image.fromarray(np.clip(_im, 0, 255).astype(np.uint8)).save(f'{out}/{_n}.png')
+def caja_marco(p0, p1, m, tipo):
+    x0, y0, z0 = p0; x1, y1, z1 = p1
+    Q = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]
+    for (i, j, k, l) in ((0, 1, 2, 3), (5, 4, 7, 6), (4, 0, 3, 7), (1, 5, 6, 2), (3, 2, 6, 7), (4, 5, 1, 0)):
+        q = [np.array(Q[i_], float) for i_ in (i, j, k, l)]
+        e1 = q[1] - q[0]; e2 = q[3] - q[0]
+        if tipo == 'j':          # u a lo ancho de la cara (una franja), v a lo alto en proporción 1:8
+            w_ = max(np.linalg.norm(e1), 1e-4) if abs(e1[1]) < 1e-6 else max(np.linalg.norm(e2), 1e-4)
+            uv = []
+            for q_ in q:
+                h_ = q_ - q[0]; hz = np.array([h_[0], 0, h_[2]])
+                uv.append([np.linalg.norm(hz) / w_, q_[1] / (w_ * 8)])
+        else:          # dintel: la cornisa ocupa el alto (0.26 m) y se repite a lo largo
+            uv = [[(q_[0] + q_[2]) / 0.26, (q_[1] - y0) / (y1 - y0)] for q_ in q]
+        quad(m, q, uv, dos=False)
 def techo_y(x, z, yf):
     h = heights(TF, x, z); h = h[h > yf + 0.5]
     return yf + (min(ALTO, h.min() - yf - 0.12) if len(h) else ALTO)
@@ -174,9 +194,9 @@ for d in G:
     # hoja (dos caras) un poco hacia el paso, marco y dintel saliendo de la pared
     quad(TEX['puerta'], [P(-W_ / 2, 0, 0.03), P(W_ / 2, 0, 0.03), P(W_ / 2, H_, 0.03), P(-W_ / 2, H_, 0.03)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=False)
     quad(TEX['puerta'], [P(W_ / 2, 0, 0.03), P(-W_ / 2, 0, 0.03), P(-W_ / 2, H_, 0.03), P(W_ / 2, H_, 0.03)], [[1, 0], [0, 0], [0, 1], [1, 1]], dos=False)
-    for a0, a1 in ((-W_ / 2 - 0.12, -W_ / 2), (W_ / 2, W_ / 2 + 0.12)):
-        caja(tuple(np.minimum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), tuple(np.maximum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), TEX['marco'], 0.3)          # sin caras coincidentes con la pared ni el suelo (parpadeo)
-    caja(tuple(np.minimum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.22, 0.11))), tuple(np.maximum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.22, 0.11))), TEX['marco'], 0.3)
+    for a0, a1 in ((-W_ / 2 - 0.12, -W_ / 2), (W_ / 2, W_ / 2 + 0.12)):          # jambas: pilastra tallada (sin caras coincidentes con la pared ni el suelo)
+        caja_marco(tuple(np.minimum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), tuple(np.maximum(P(a0, 0.003, 0.006), P(a1, H_ + 0.1, 0.085))), MJ, 'j')
+    caja_marco(tuple(np.minimum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.26, 0.11))), tuple(np.maximum(P(-W_ / 2 - 0.2, H_ + 0.003, 0.004), P(W_ / 2 + 0.2, H_ + 0.26, 0.11))), MD, 'd')          # dintel: cornisa tallada
     for zz in (0.06, 0.0):
         caja(tuple(np.minimum(P(W_ / 2 - 0.16, 0.98, zz), P(W_ / 2 - 0.1, 1.06, zz + 0.05))), tuple(np.maximum(P(W_ / 2 - 0.16, 0.98, zz), P(W_ / 2 - 0.1, 1.06, zz + 0.05))), TEX['pomo'], 0.1)
     npu += 1; print('  puerta', d['dst'], 'en', np.round(o, 2), 'normal', np.round(nn3, 2))
