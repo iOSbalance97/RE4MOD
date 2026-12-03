@@ -42,9 +42,10 @@ for cx in (0, 256, 512):
 junta = ((xx % 256) < 2) | ((yy % 256) < 2)
 img[junta] *= 0.4
 img *= (1 + 0.06 * gaussian_filter(rng.standard_normal((N, N)), 20))[..., None] * 1.0
+m_ = gaussian_filter(rng.standard_normal((N, N)), 28); img *= (0.78 + 0.18 * np.clip(m_ * 3, -1, 1))[..., None]          # suciedad
+img = img * np.array([1.0, 0.96, 0.88]) * 0.78          # mármol viejo y amarillento
 Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((256, 256), Image.LANCZOS).save(f'{OUT}/cas_suelo.png')
-# techo: yeso gris oscuro con manchas de humedad
-t = 70 + 18 * gaussian_filter(rng.standard_normal((256, 256)), 8) * 3 + 6 * rng.standard_normal((256, 256))
-t = np.stack([t, t * 0.97, t * 0.93], -1)
-Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).save(f'{OUT}/cas_techo.png')
+# techo: tablazón de nogal muy oscura
+t = np.concatenate([mad, mad[::-1]], 0) * 0.6
+Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).resize((256, 256)).save(f'{OUT}/cas_techo.png')
 print('texturas galería')

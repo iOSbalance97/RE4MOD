@@ -30,3 +30,12 @@ Los parches que llevan contenido del REmake NO se suben a este repositorio públ
 - r117 (pasillo en U de los cuadros): `piezas_r117.py` + `datos/man_r117.env`, texturas `tex/galeria_tex.py`.
   Los ocho cuadros son de diseño propio (`tex/cuadros_galeria.py`): las edades de la vida en el orden del recorrido,
   con placa e interruptor, y cuervos en las tuberías. El paso al jardín de las máscaras (r10b) queda cerrado.
+
+## H59: repaso
+- r106: encima del cuadro-puerta, paño liso de yeso del vestíbulo hasta la viga (fuera los restos de UC).
+- r10b: balaustrada con la piedra agrietada del castillo (r225_01_044); mural sin la guirnalda que se veía como un
+  fallo abajo; estatuas de las alas con el tono de mármol del mural; las caras de la cripta sin tableros ni números;
+  ataúd con la chapa labrada del castillo (r20f_01_077); horno nuevo de sillares y ladrillo con puertas de hierro,
+  raíles, campana y fuego real; braseros de hierro a los lados.
+- r117: galería antigua toda en madera (pilastras, cornisa, vigas), lámparas del puzle sobre las cuatro vidrieras
+  (diseño propio, `tex/vidrieras_galeria.py`), cuadros de relleno del castillo, barandilla alta para los cuervos.

@@ -574,18 +574,18 @@
    "mat": "portrate01|glass_04_b"
   },
   {
-   "que": "cuadro-puerta: restos encima del lienzo (triángulos de la pintura troceada de UC y la franja de pared delante), los tapa el entablamento propio",
+   "que": "cuadro-puerta: todo lo de encima del lienzo hasta la viga (restos de la pintura troceada de UC, losa borrosa y franjas de pared); lo cubre un paño liso del color de la pared",
    "min": [
     -1.62,
     7.5,
-    -7.3
+    -7.55
    ],
    "max": [
     1.62,
-    8.6,
-    -6.85
+    9.85,
+    -6.4
    ],
-   "mat": "pag_0|wall05"
+   "mat": "pag_0|pag_1|wall05|wall04"
   }
  ]
 }

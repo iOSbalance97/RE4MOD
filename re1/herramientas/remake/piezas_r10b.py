@@ -74,7 +74,11 @@ for (a, b), nrm in SEG.items():
 # ================= jardín abierto: la mansión detrás, escalera de jardín con balaustrada, jardín de la máscara
 hierro_f = P.mat('pt_forja', f'{M}/hierro_remachado.png', OSC * 0.6); negro = P.mat('cr_negro', f'{C}/r22a_01_071.png', 0.08)
 # balaustrada en caliza envejecida (tex/piedra_balaustrada.py: grano, churretes de lluvia, musgo, liquen, grietas)
-balaus = P.mat('pt_balaustre', f'{M}/piedra_balaustrada.png', OSC * 0.83); albb = piedra_bal = balaus          # una sola textura (memoria)
+# piedra agrietada del castillo (r225_01_044), entonada a caliza gris cálida: una sola textura (memoria)
+from PIL import Image as _Ib
+_a = np.asarray(_Ib.open(f'{C}/r225_01_044.png').convert('RGB'), np.float32); _a = _a * np.array([1.0, 0.95, 0.85]) * 0.9
+_Ib.fromarray(np.clip(_a, 0, 255).astype(np.uint8)).save('/tmp/_piedra_agrietada.png')
+balaus = P.mat('pt_balaustre', '/tmp/_piedra_agrietada.png', OSC * 0.85); albb = piedra_bal = balaus
 losas = P.mat('pt_losas', f'{M}/cas_suelo.png', OSC * 0.9)
 tapia = P.mat('pt_tapiado', f'{M}/cas_zocalo.png', OSC * 0.75)
 def walk(x, z):
@@ -509,7 +513,7 @@ for s_, (xa, xb) in ((-1, (MX0 - 2.5, MX0)), (1, (MX1, MX1 + 2.5))):
         Q(piedra, (x0_, YB + 0.62, zf + 0.004), (x1_, YB + 0.62, zf + 0.004), (x1_, YW, zf + 0.004), (x0_, YW, zf + 0.004), [[x0_ / 2.5, 0], [x1_ / 2.5, 0], [x1_ / 2.5, 1.5], [x0_ / 2.5, 1.5]])
     Q(piedra, (nx - nw, YB + 0.62, zf + 0.004), (nx + nw, YB + 0.62, zf + 0.004), (nx + nw, ny0, zf + 0.004), (nx - nw, ny0, zf + 0.004), [[0, 0], [0.5, 0], [0.5, 0.13], [0, 0.13]])
     P.caja((nx - 0.32, ny0, zn), (nx + 0.32, ny0 + 0.35, zn + 0.42), alb, 0.4)          # peana
-    importar_obj(P, '/home/claude/re1gc/modelos/uc_estatua/props.obj', (nx, ny0 + 0.35, zn + 0.22), giro=0, escala=1.25, prefijo='est', tinte=(0.85, 0.85, 0.85))
+    importar_obj(P, '/home/claude/re1gc/modelos/uc_estatua/props.obj', (nx, ny0 + 0.35, zn + 0.22), giro=0, escala=1.25, prefijo='est', tinte=(0.62, 0.58, 0.53))          # mismo tono de mármol que el mural
     # obelisco en la esquina
     ox = xa - 0.55 if s_ < 0 else xb + 0.55; oz = zf + 0.2
     P.caja((ox - 0.5, YB - 0.05, oz - 0.5), (ox + 0.5, YB + 0.35, oz + 0.5), alb, 0.4)
@@ -663,46 +667,78 @@ def llama(x, y, z, h=0.45, w=0.28):
         d_ = np.array([np.cos(np.radians(g_)), np.sin(np.radians(g_))]) * w / 2
         P.quad(llama_m, [(x - d_[0], y, z - d_[1]), (x + d_[0], y, z + d_[1]), (x + d_[0], y + h, z + d_[1]), (x - d_[0], y + h, z - d_[1])], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
 
-# ---- horno crematorio de mármol en el muro de enfrente de la escalera (sur), boca hacia el norte
-HX = -6.52; HW = 0.85; HD = 0.95; HH = 1.45
+# chapa de hierro labrado del castillo de RE4 (r20f_01_077: paneles con roleos y remaches), dos paneles por 0.6 m
+ataud_m = P.mat('cr_ataud_hierro', f'{M}/ataud_hierro_re4.png', OSC * 1.15)
+# ---- horno crematorio excavado en la roca (muro sur, enfrente de la escalera, boca al norte): cuerpo de sillares
+# toscos ennegrecidos por el hollín, boca en arco de ladrillo con dovelas, puertas de hierro fundido entreabiertas,
+# raíles para la vagoneta del féretro, campana de piedra que sube a un tiro en la roca y fuego real dentro.
+from PIL import Image as _Ih
+def _tono(src, dst, f, hollin=0.0):
+    a = np.asarray(_Ih.open(src).convert('RGB'), np.float32) * np.array(f)
+    if hollin:
+        yy = np.linspace(0, 1, a.shape[0])[:, None, None]; a *= 1 - hollin * (1 - yy) ** 1.5          # hollín arriba
+    _Ih.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(dst); return dst
+sil = P.mat('cr_horno_sillar', _tono(f'{C}/r200_01_021.png', '/tmp/_horno_sillar.png', (0.95, 0.9, 0.85), 0.55), OSC * 1.2)
+lad = P.mat('cr_horno_ladrillo', _tono(f'{C}/r202_01_028.png', '/tmp/_horno_ladrillo.png', (0.8, 0.62, 0.5), 0.3), OSC * 1.1)
+HX = -6.52; HW = 1.05; HD = 1.10; HH = 1.75
 hz0 = XS + HD          # cara de la boca (z)
-P.caja((HX - HW - 0.06, 0.0, XS), (HX + HW + 0.06, 0.14, hz0 + 0.06), marn, 0.6)
-for (x0_, x1_) in ((HX - HW, HX - 0.42), (HX + 0.42, HX + HW)):
-    P.caja((x0_, 0.14, XS), (x1_, HH, hz0), mar, 0.6)
-P.caja((HX - 0.42, 0.14, XS), (HX + 0.42, 0.36, hz0), mar, 0.6)
-yb0, rb = 0.84, 0.42
-P.caja((HX - 0.42, yb0 + rb, XS), (HX + 0.42, HH, hz0), mar, 0.6, caras=['+z', '+y', '-z'])
-for k in range(12):
+# cuerpo: zócalo saliente, dos estribos y el muro de la boca, todo en sillar tosco
+P.caja((HX - HW - 0.12, 0.0, XS), (HX + HW + 0.12, 0.22, hz0 + 0.12), sil, 0.6)
+P.caja((HX - HW, 0.22, XS), (HX - 0.48, HH, hz0), sil, 0.6)
+P.caja((HX + 0.48, 0.22, XS), (HX + HW, HH, hz0), sil, 0.6)
+for sx in (-1, 1):          # estribos inclinados a los lados
+    xo = HX + sx * (HW + 0.0); xi_ = HX + sx * (HW + 0.22)
+    P.quad(sil, [(xo, 0.22, hz0), (xi_, 0.22, hz0 - 0.1), (xi_, 0.22, XS), (xo, 0.22, XS)], [[0, 0], [0.3, 0], [0.3, 1], [0, 1]], dos=True)
+    P.quad(sil, [(xi_, 0.22, hz0 - 0.1), (xo, HH * 0.8, hz0 - 0.05), (xo, HH * 0.8, XS), (xi_, 0.22, XS)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+yb0, rb = 0.95, 0.48          # boca en medio punto
+P.caja((HX - 0.48, yb0 + rb, XS), (HX + 0.48, HH, hz0), sil, 0.6, caras=['+z', '+y', '-z'])
+for k in range(12):           # tímpano sobre el arco y dovelas de ladrillo que sobresalen
     a0, a1 = np.pi * k / 12, np.pi * (k + 1) / 12
     p0 = (HX + rb * np.cos(a0), yb0 + rb * np.sin(a0)); p1 = (HX + rb * np.cos(a1), yb0 + rb * np.sin(a1))
-    P.quad(mar, [(p0[0], p0[1], hz0), (p1[0], p1[1], hz0), (p1[0], yb0 + rb, hz0), (p0[0], yb0 + rb, hz0)], [[p0[0] / 0.6, p0[1] / 0.6], [p1[0] / 0.6, p1[1] / 0.6], [p1[0] / 0.6, (yb0 + rb) / 0.6], [p0[0] / 0.6, (yb0 + rb) / 0.6]], dos=True)
+    P.quad(sil, [(p0[0], p0[1], hz0), (p1[0], p1[1], hz0), (p1[0], yb0 + rb, hz0), (p0[0], yb0 + rb, hz0)], [[0, 0], [0.2, 0], [0.2, 0.2], [0, 0.2]], dos=True)
+    r2 = rb + 0.2; q0 = (HX + r2 * np.cos(a0), yb0 + r2 * np.sin(a0)); q1 = (HX + r2 * np.cos(a1), yb0 + r2 * np.sin(a1))
+    zf_ = hz0 + 0.06
+    P.quad(lad, [(p0[0], p0[1], zf_), (q0[0], q0[1], zf_), (q1[0], q1[1], zf_), (p1[0], p1[1], zf_)], [[0, 0], [0.4, 0], [0.4, 0.15], [0, 0.15]], dos=True)
+    P.quad(lad, [(q0[0], q0[1], hz0), (q0[0], q0[1], zf_), (q1[0], q1[1], zf_), (q1[0], q1[1], hz0)], [[0, 0], [0.1, 0], [0.1, 0.15], [0, 0.15]], dos=True)
+    # intradós y cámara de ladrillo al rojo por dentro
     P.quad(brasa, [(p0[0], p0[1], hz0), (p1[0], p1[1], hz0), (p1[0], p1[1], XS + 0.1), (p0[0], p0[1], XS + 0.1)], [[0, k / 6], [0, (k + 1) / 6], [1, (k + 1) / 6], [1, k / 6]], dos=True)
 for x_ in (HX - rb, HX + rb):
-    P.quad(brasa, [(x_, 0.36, hz0), (x_, yb0, hz0), (x_, yb0, XS + 0.1), (x_, 0.36, XS + 0.1)], [[0, 0], [0.5, 0], [0.5, 1], [0, 1]], dos=True)
-P.quad(brasa, [(HX - rb, 0.36, hz0), (HX + rb, 0.36, hz0), (HX + rb, 0.36, XS + 0.1), (HX - rb, 0.36, XS + 0.1)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
-P.quad(negro, [(HX - rb, 0.36, XS + 0.1), (HX + rb, 0.36, XS + 0.1), (HX + rb, yb0 + rb, XS + 0.1), (HX - rb, yb0 + rb, XS + 0.1)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
-for k in range(5):
-    xg = HX - rb + 0.14 + k * (2 * rb - 0.28) / 4
-    P.caja((xg - 0.012, 0.36, hz0 + 0.005), (xg + 0.012, yb0 + rb * np.sqrt(max(0, 1 - ((xg - HX) / rb) ** 2)) - 0.02, hz0 + 0.03), hierro, 0.2)
-P.caja((HX - HW - 0.08, HH, XS), (HX + HW + 0.08, HH + 0.12, hz0 + 0.08), marn, 0.5)
-yc0, yc1 = HH + 0.12, 3.39; w0, w1 = HW + 0.02, 0.38; d0, d1 = HD, 0.45
+    P.quad(brasa, [(x_, 0.22, hz0), (x_, yb0, hz0), (x_, yb0, XS + 0.1), (x_, 0.22, XS + 0.1)], [[0, 0], [0.5, 0], [0.5, 1], [0, 1]], dos=True)
+    P.caja((x_ - 0.1 if x_ < HX else x_, 0.22, hz0), (x_ if x_ < HX else x_ + 0.1, yb0, hz0 + 0.06), lad, 0.3)          # jambas de ladrillo
+P.quad(lad, [(HX - rb, 0.22, hz0), (HX + rb, 0.22, hz0), (HX + rb, 0.22, XS + 0.1), (HX - rb, 0.22, XS + 0.1)], [[0, 0], [1, 0], [1, 1.2], [0, 1.2]], dos=True)
+P.quad(negro, [(HX - rb, 0.22, XS + 0.1), (HX + rb, 0.22, XS + 0.1), (HX + rb, yb0 + rb, XS + 0.1), (HX - rb, yb0 + rb, XS + 0.1)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+# raíles de hierro de la vagoneta, saliendo de la boca hacia la sala
+for xr in (HX - 0.28, HX + 0.28):
+    P.caja((xr - 0.025, 0.03, XS + 0.15), (xr + 0.025, 0.08, hz0 + 1.3), hierro, 0.3)
+for k in range(6): P.caja((HX - 0.4, 0.0, hz0 + 0.1 + k * 0.22), (HX + 0.4, 0.03, hz0 + 0.16 + k * 0.22), hierro, 0.2)          # traviesas
+# puertas de hierro fundido, de dos hojas, abiertas hacia fuera unos 60 grados, con cuarterones y remaches
+for sx in (-1, 1):
+    eje = np.array([HX + sx * (rb + 0.02), hz0 + 0.07]); ang = np.radians(60)
+    d_ = np.array([-sx * np.cos(ang), np.sin(ang)]) * (rb - 0.02)
+    a_ = eje; b_ = eje + d_
+    for (y0_, y1_) in ((0.24, yb0 + rb * 0.75),):
+        P.quad(ataud_m, [(a_[0], y0_, a_[1]), (b_[0], y0_, b_[1]), (b_[0], y1_, b_[1]), (a_[0], y1_, a_[1])], [[0, 0], [0.8, 0], [0.8, 1.6], [0, 1.6]], dos=True)
+    for yy_ in (0.4, 0.8, 1.2):          # bisagras
+        P.caja((a_[0] - 0.04, yy_, a_[1] - 0.04), (a_[0] + 0.04, yy_ + 0.08, a_[1] + 0.04), hierro, 0.1)
+    P.caja((b_[0] - 0.02, 0.75, b_[1] - 0.02), (b_[0] + 0.02, 0.95, b_[1] + 0.02), hierro, 0.1)          # tirador
+# campana de piedra sobre la boca que sube hasta un tiro en la roca, ennegrecida
+yc0, yc1 = HH, 3.39; w0, w1 = HW + 0.1, 0.42; d0, d1 = HD + 0.1, 0.5
+P.caja((HX - HW - 0.12, HH - 0.02, XS), (HX + HW + 0.12, HH + 0.14, hz0 + 0.14), sil, 0.5)          # repisa de la campana
 for xa_, xb_ in ((HX - w0, HX - w1), (HX + w0, HX + w1)):
-    P.quad(cr, [(xa_, yc0, XS + d0), (xa_, yc0, XS), (xb_, yc1, XS), (xb_, yc1, XS + d1)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
-P.quad(cr, [(HX - w0, yc0, XS + d0), (HX + w0, yc0, XS + d0), (HX + w1, yc1, XS + d1), (HX - w1, yc1, XS + d1)], [[0, 0], [1.4, 0], [1.4, 1.6], [0, 1.6]], dos=True)
-P.caja((HX - w0 + 0.03, yc0 + 0.35, XS + d0 - 0.0), (HX + w0 - 0.03, yc0 + 0.47, XS + d0 + 0.04), marn, 0.4)
-for dx in (-0.17, 0.0, 0.17): LLAMAS.append([HX + dx, 0.40, XS + 0.45])          # fuego real del motor dentro del horno
-LUZ.append([HX, 0.9, hz0 + 0.5]); LUZ.append([HX, 0.6, hz0 + 0.3])
-CAJAS.append((HX - HW - 0.1, HX + HW + 0.1, XS, hz0 + 0.1, 0.0, HH + 0.15))
-# rejillas de fuego en el mismo muro, a los lados del horno (entre las pilastras)
+    P.quad(sil, [(xa_, yc0 + 0.14, XS + d0), (xa_, yc0 + 0.14, XS), (xb_, yc1, XS), (xb_, yc1, XS + d1)], [[0, 0], [1, 0], [1, 1], [0, 1]], dos=True)
+P.quad(sil, [(HX - w0, yc0 + 0.14, XS + d0), (HX + w0, yc0 + 0.14, XS + d0), (HX + w1, yc1, XS + d1), (HX - w1, yc1, XS + d1)], [[0, 0], [1.4, 0], [1.4, 1.2], [0, 1.2]], dos=True)
+# fuego real del motor dentro de la cámara
+for dx in (-0.2, 0.0, 0.2): LLAMAS.append([HX + dx, 0.30, XS + 0.5])
+LUZ.append([HX, 0.9, hz0 + 0.6]); LUZ.append([HX, 0.5, hz0 + 0.3])
+CAJAS.append((HX - HW - 0.3, HX + HW + 0.3, XS, hz0 + 0.15, 0.0, HH + 0.15))
+# braseros de hierro en el suelo a los lados del horno (fuego real), en vez de las rejillas de mármol
 for xc_ in (-8.25, -3.95):
-    P.caja((xc_ - 0.38, 0.42, XS), (xc_ + 0.38, 0.52, XS + 0.12), marn, 0.4)
-    P.caja((xc_ - 0.38, 0.86, XS), (xc_ + 0.38, 0.96, XS + 0.12), marn, 0.4)
-    P.quad(brasa, [(xc_ - 0.34, 0.52, XS + 0.02), (xc_ + 0.34, 0.52, XS + 0.02), (xc_ + 0.34, 0.86, XS + 0.02), (xc_ - 0.34, 0.86, XS + 0.02)], [[0, 0], [1, 0], [1, 0.5], [0, 0.5]], dos=True)
-    for k in range(7):
-        xg = xc_ - 0.33 + k * 0.11
-        P.caja((xg - 0.01, 0.52, XS + 0.08), (xg + 0.01, 0.86, XS + 0.1), hierro, 0.2)
-    for dx in (-0.2, 0.2): LLAMAS.append([xc_ + dx, 0.56, XS + 0.07])
-    LUZ.append([xc_, 1.0, XS + 0.6])
+    zc_ = XS + 0.55
+    P.torneado((xc_, 0.0, zc_), 0.62, [(0, 0.14), (0.15, 0.05), (0.7, 0.04), (0.78, 0.2), (0.92, 0.26), (1, 0.27)], hierro, lados=10)
+    P.cilindro((xc_, zc_), 0.24, 0.58, 0.62, brasa, lados=10)
+    for dx in (-0.08, 0.08): LLAMAS.append([xc_ + dx, 0.66, zc_])
+    LUZ.append([xc_, 1.1, zc_ + 0.3])
+    CAJAS.append((xc_ - 0.3, xc_ + 0.3, zc_ - 0.3, zc_ + 0.3, 0.0, 0.7))
 
 # ---- las cuatro caras de piedra de las máscaras: a la izquierda al bajar (muro oeste), empotradas en el muro y
 # mirando a la sala (+x). Cada una con el hueco de lo que le falta a su máscara: sin ojos, sin nariz, sin boca y sin
@@ -730,20 +766,10 @@ def cara_muro(zc, yc, falta, ancho=0.56, alto=0.8, saliente=0.16, relieve=0.09, 
 _mw = [(-42.59, -9.24), (-41.08, -9.58), (-39.98, -9.11)]
 def x_muro(z): return float(np.interp(z, [a for a, b in _mw], [b for a, b in _mw]))
 for k, (zb, falta, num) in enumerate(((-40.33, '1', 'I'), (-40.97, '2', 'II'), (-41.61, '3', 'III'), (-42.25, '4', 'IV'))):
-    HB = 0.30          # medio ancho del tablero
-    xw = max(x_muro(zb - HB), x_muro(zb), x_muro(zb + HB)) + 0.005
-    xb = xw - 0.35          # el tablero se mete en la roca: sin rendijas con el muro inclinado
-    # tablero de piedra rehundido: pilastrillas, dintel, zócalo, fondo negro y piedra; cara en el centro y número debajo
-    P.caja((xb, 0.0, zb - HB), (xw + 0.10, 2.2, zb - HB + 0.07), crb, 0.5); P.caja((xb, 0.0, zb + HB - 0.07), (xw + 0.10, 2.2, zb + HB), crb, 0.5)
-    P.caja((xb, 2.08, zb - HB), (xw + 0.14, 2.22, zb + HB), marn, 0.4)
-    P.caja((xb, 0.0, zb - HB), (xw + 0.16, 0.45, zb + HB), marn, 0.5)          # banco/zócalo bajo la cara (ahí van las máscaras)
-    Q(negro, (xw + 0.005, 0.45, zb - HB + 0.07), (xw + 0.005, 0.45, zb + HB - 0.07), (xw + 0.005, 2.08, zb + HB - 0.07), (xw + 0.005, 2.08, zb - HB + 0.07), [[0, 0], [1, 0], [1, 1], [0, 1]])
-    Q(cr, (xw + 0.008, 0.45, zb - HB + 0.07), (xw + 0.008, 0.45, zb + HB - 0.07), (xw + 0.008, 2.08, zb + HB - 0.07), (xw + 0.008, 2.08, zb - HB + 0.07), [[0, 0], [0.5, 0], [0.5, 1.6], [0, 1.6]])
+    # solo la cara, saliendo de la roca (sin tablero, repisa ni número)
+    xw = max(x_muro(zb - 0.17), x_muro(zb), x_muro(zb + 0.17)) + 0.005
     cara_muro(zb, 1.45, falta, ancho=0.34, alto=0.50, saliente=0.09, relieve=0.055, nu=16, nv=22, xw=xw)
-    for j_ in range(len(num)):
-        zr = zb + (j_ - (len(num) - 1) / 2) * 0.06
-        P.caja((xw + 0.16, 0.18, zr - 0.012), (xw + 0.175, 0.36, zr + 0.012), mar, 0.2)
-    CAJAS.append((xb, xw + 0.3, zb - HB - 0.01, zb + HB + 0.01, 0.0, 2.2))
+    CAJAS.append((xw - 0.2, xw + 0.15, zb - 0.2, zb + 0.2, 0.0, 2.0))
 LUZ.append([-8.0, 2.2, -41.3])
 
 # ---- el ataúd de hierro colgado de cuatro cadenas, a la derecha al bajar (este), colgado libre
@@ -761,14 +787,14 @@ def ataud(cx, cz, y0):
             P.quad(m, [a, b, c, d], [[0, 0], [L / 0.6, 0], [L / 0.6, uvh], [0, uvh]], dos=True)
     z0 = anillo(1.04, y0); z1 = anillo(1.04, y0 + 0.08); c0 = anillo(1.0, y0 + 0.08); c1 = anillo(1.0, y0 + AH - 0.08)
     k0 = anillo(1.05, y0 + AH - 0.08); k1 = anillo(1.05, y0 + AH)
-    banda(z0, z1, bron, 0.1); banda(z1, c0, bron, 0.05); banda(c0, c1, hierro, AH / 0.6); banda(c1, k0, bron, 0.05); banda(k0, k1, bron, 0.1)
-    for i in range(1, 5): P.tri(hierro, [z0[0], z0[i], z0[i + 1]], [[0, 0], [1, 0], [1, 1]], dos=True)
+    banda(z0, z1, bron, 0.1); banda(z1, c0, bron, 0.05); banda(c0, c1, ataud_m, 1.0); banda(c1, k0, bron, 0.05); banda(k0, k1, bron, 0.1)
+    for i in range(1, 5): P.tri(ataud_m, [z0[0], z0[i], z0[i + 1]], [[0, 0], [1, 0], [1, 1]], dos=True)
     # tapa: faldón y dos aguas hasta la cumbrera
     t0 = anillo(1.0, y0 + AH); t1 = anillo(0.82, y0 + AH + 0.1); cum = [(cx + a * 0.25, y0 + AH + 0.2, cz) for a, b in perf]
-    banda(t0, t1, hierro, 0.15)
+    banda(t0, t1, ataud_m, 0.3)
     for i in range(6):
         a, b = t1[i], t1[(i + 1) % 6]; ca, cb = cum[i], cum[(i + 1) % 6]
-        P.quad(hierro, [a, b, cb, ca], [[0, 0], [1, 0], [1, 0.3], [0, 0.3]], dos=True)
+        P.quad(ataud_m, [a, b, cb, ca], [[0, 0], [np.hypot(b[0] - a[0], b[2] - a[2]) / 0.6, 0], [np.hypot(b[0] - a[0], b[2] - a[2]) / 0.6, 0.6], [0, 0.6]], dos=True)
     yc = y0 + AH + 0.2
     P.caja((cx - 0.62, yc - 0.01, cz - 0.035), (cx + 0.72, yc + 0.05, cz + 0.035), bron, 0.2)          # cruz
     P.caja((cx - 0.38, yc - 0.01, cz - 0.24), (cx - 0.28, yc + 0.05, cz + 0.24), bron, 0.2)
@@ -785,18 +811,6 @@ def ataud(cx, cz, y0):
         if L_ < 0.3: continue
         n_ = np.array([d_[2], 0, -d_[0]]) / L_
         if n_ @ (np.array([(a_[0] + b_[0]) / 2 - cx, 0, (a_[2] + b_[2]) / 2 - cz])) < 0: n_ = -n_
-        npan = max(1, int(L_ / 0.55))
-        for k in range(npan):
-            f0, f1 = (k + 0.12) / npan, (k + 0.88) / npan
-            p0 = a_ + d_ * f0 + n_ * 0.012; p1 = a_ + d_ * f1 + n_ * 0.012
-            ya, yb_ = y0 + 0.16, y0 + AH - 0.16
-            for (q0, q1, h0, h1) in ((p0, p1, ya, ya + 0.025), (p0, p1, yb_ - 0.025, yb_)):
-                P.quad(bron, [(q0[0], h0, q0[2]), (q1[0], h0, q1[2]), (q1[0], h1, q1[2]), (q0[0], h1, q0[2])], [[0, 0], [1, 0], [1, 0.05], [0, 0.05]], dos=True)
-            for q in (p0, p1):
-                e_ = d_ / L_ * 0.025 * (1 if q is p0 else -1)
-                P.quad(bron, [(q[0], ya, q[2]), (q[0] + e_[0], ya, q[2] + e_[2]), (q[0] + e_[0], yb_, q[2] + e_[2]), (q[0], yb_, q[2])], [[0, 0], [0.05, 0], [0.05, 1], [0, 1]], dos=True)
-            m_ = (p0 + p1) / 2          # roseta de bronce en el centro del panel
-            P.torneado((m_[0], y0 + AH / 2 - 0.035, m_[2]), 0.07, [(0, 0.035), (0.5, 0.045), (1, 0.02)], bron, lados=6)
         nr = int(L_ / 0.14)
         for k in range(nr):          # remaches
             for yr in (y0 + 0.04, y0 + AH - 0.04):

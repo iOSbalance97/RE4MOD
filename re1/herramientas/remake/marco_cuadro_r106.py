@@ -16,9 +16,8 @@ P.quad(lz, [(X0, Y0, Z), (X1, Y0, Z), (X1, Y1, Z), (X0, Y1, Z)], [[0, 0], [1, 0]
 m = P.mat('m_oro', '/home/claude/uc/m/re5/marco_cuadro_tira.png', 0.8)
 dummy = P.mat('nada', '/home/claude/uc/m/re5/marco_cuadro_tira.png')
 P.cuadro((0.0, (Y0 + Y1) / 2, Z - 0.05), X1 - X0, Y1 - Y0, (0, 1), dummy, m, marco=0.06, hondo=0.04)
-# encima del cuadro: el paño de mármol con las esquinas talladas (yg_wall05) que había a los lados, ahora de lado a
-# lado, delante de los restos de la pintura troceada de UC (los cubre sin dejar hueco)
-w5 = P.mat('marmol_sobre_cuadro_r106', '/home/claude/re1gc/salas_uc5/r106/yg_wall05__L14.png', 1.0)
-P.quad(w5, [(-1.59, 7.96, -6.93), (1.59, 7.96, -6.93), (1.59, 8.51, -6.93), (-1.59, 8.51, -6.93)],
-       [[0, 0.026], [1, 0.026], [1, 0.3158], [0, 0.3158]], dos=False)
+# encima del cuadro, hasta la viga: paño liso del color de las paredes del vestíbulo (yeso yg_wall04)
+w4 = P.mat('pared_sobre_cuadro_r106', '/home/claude/re1gc/salas_uc5/r106/yg_wall04__L10.png', 1.0)
+P.quad(w4, [(-1.62, 7.96, -6.92), (1.62, 7.96, -6.92), (1.62, 9.85, -6.92), (-1.62, 9.85, -6.92)],
+       [[0, 0.30], [1.6, 0.30], [1.6, 0.70], [0, 0.70]], dos=False)          # solo la parte lisa del yeso
 P.geo.pop(dummy); P.tex.pop(dummy); P.escribir()
