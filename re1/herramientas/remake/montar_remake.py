@@ -26,6 +26,7 @@ ST = {}
 for st in range(1, 6):
     for f in sorted(os.listdir(f'{R1}/files/st{st}')):
         if f.endswith('.dat'): ST[f[:4]] = st
+ST['r1f0'] = ST['r10b']          # sala nueva (cueva del fuego bajo la cripta, sala_r1f0.py): no viene del REmake
 listas = {r for r in ST if os.path.exists(f'{R1}/re4/re_{r}/v2') and os.path.exists(f'{R1}/re4/re_{r}/col/sala.sat')} - set(FUSION)
 faltan = sorted(set(ST) - listas)
 if faltan: print('sin convertir (fuera del montaje):', ' '.join(faltan))

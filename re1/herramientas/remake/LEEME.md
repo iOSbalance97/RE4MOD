@@ -47,3 +47,17 @@ Los parches que llevan contenido del REmake NO se suben a este repositorio públ
 - r117: pared blanca con dibujos y cenefas (r20c), techo de casetones (r212), alfombra roja, pilastras talladas,
   telas rojas; vidrieras del usuario (refs/, fuera del repo) en pedestales con su lámpara del puzle y la Dama en el
   arco del fondo de la sala oeste (pared que se abrirá al patio).
+
+## H61: cueva del fuego (sala nueva r1f0)
+- `sala_r1f0.py` hace la sala entera sin datos del REmake: pasarelas en T sobre un pozo de lava (colisión con
+  pretiles invisibles en los bordes), muros y bóveda de roca irregulares, puerta de entrada, las cuatro caras al final
+  de cada brazo y dos ataúdes colgados sobre el fuego en los extremos del travesaño; llamas del motor en el pozo.
+  Escribe el modelo (salas_man/r1f0), la colisión (salas/r1f0, re4/re_r1f0/col) y las luces (salas4/r1f0).
+- `montar_remake.py`: `ST['r1f0']` (sala que no viene del REmake); la puerta va en puertas_remake.json
+  (cripta de r10b, muro sur x -2.5 <-> entrada de r1f0).
+- r10b: la cripta queda como antesala vacía con la puerta a la cueva.
+- r106: a los lados de la Virgen, un emblema propio tallado en el yeso sin color (`tex/emblema_yeso.py`).
+- r117: las texturas del castillo con su patrón: alfombra de pasillo con cenefa a los dos lados (repetida cada
+  0.67 m), pilastras con la talla entera a lo ancho, techo con la celosía tallada del pasillo de r20c (1 m), puerta
+  de doble hoja tallada, rosca del arco con la cenefa dorada siguiendo la curva. Los pedestales van dentro de un
+  telón semiabierto (paños recogidos y bambalina), pegados a la pared.

@@ -11,5 +11,6 @@ def cp(src, dst, giro=0, recorte=None, tam=None):
     if tam: im = im.resize(tam, Image.LANCZOS)
     im.save(f'{OUT}/{dst}.png')
 cp('r20c_01_000', 'cas_papel'); cp('r20c_01_053', 'cas_zocalo'); cp('r20c_01_052', 'cas_listel')
-cp('r20c_01_054', 'cas_suelo'); cp('r212_01_040', 'cas_techo', 180, (0, 412, 256, 512), (256, 128))
+cp('r20c_01_054', 'cas_suelo'); cp('r20c_01_052', 'cas_techo')          # techo: celosía tallada del pasillo de r20c (1 m)
+cp('r20c_01_060', 'cas_puerta')          # puerta de doble hoja tallada del castillo
 print('texturas galería (castillo)')
