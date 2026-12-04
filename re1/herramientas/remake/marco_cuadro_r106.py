@@ -20,4 +20,18 @@ P.cuadro((0.0, (Y0 + Y1) / 2, Z - 0.05), X1 - X0, Y1 - Y0, (0, 1), dummy, m, mar
 w4 = P.mat('pared_sobre_cuadro_r106', '/home/claude/re1gc/salas_uc5/r106/yg_wall04__L10.png', 1.0)
 P.quad(w4, [(-1.62, 7.96, -6.92), (1.62, 7.96, -6.92), (1.62, 9.85, -6.92), (-1.62, 9.85, -6.92)],
        [[0, 0.30], [1.6, 0.30], [1.6, 0.70], [0, 0.70]], dos=False)          # solo la parte lisa del yeso
+# sobre el paño, el medallón de la Virgen de la sala de los pinchos del castillo (r212_01_040, girado 180°): óvalo
+# con su marco dorado, como un abanico de triángulos (sin transparencias)
+from PIL import Image as _Iv
+import numpy as _np
+_v = _Iv.open('/home/claude/re1gc/castillo/r212_01_040.png').convert('RGB').rotate(180).crop((4, 110, 252, 410))
+_v.save('/home/claude/re1gc/modelos/virgen_r106.png')
+vm = P.mat('virgen_medallon_r106', '/home/claude/re1gc/modelos/virgen_r106.png', 1.0)
+_cy, _ry, _rx, _z = 8.90, 0.84, 0.84 * 124 / 150, -6.912
+_n = 32
+for _k in range(_n):
+    _a0, _a1 = 2 * _np.pi * _k / _n, 2 * _np.pi * (_k + 1) / _n
+    _p = [(0.0, _cy, _z), (_rx * _np.cos(_a0), _cy + _ry * _np.sin(_a0), _z), (_rx * _np.cos(_a1), _cy + _ry * _np.sin(_a1), _z)]
+    _uv = [[0.5, 0.5], [0.5 + 0.5 * _np.cos(_a0), 0.5 + 0.5 * _np.sin(_a0)], [0.5 + 0.5 * _np.cos(_a1), 0.5 + 0.5 * _np.sin(_a1)]]
+    P.tri(vm, _p, _uv, dos=False)
 P.geo.pop(dummy); P.tex.pop(dummy); P.escribir()

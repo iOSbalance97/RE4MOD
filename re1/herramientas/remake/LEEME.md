@@ -39,3 +39,11 @@ Los parches que llevan contenido del REmake NO se suben a este repositorio públ
   raíles, campana y fuego real; braseros de hierro a los lados.
 - r117: galería antigua toda en madera (pilastras, cornisa, vigas), lámparas del puzle sobre las cuatro vidrieras
   (diseño propio, `tex/vidrieras_galeria.py`), cuadros de relleno del castillo, barandilla alta para los cuervos.
+
+## H60: galería del castillo y la Virgen del vestíbulo
+- `sala2obj.py`: vuelca una sala entera de RE4 (todas las piezas colocadas) a OBJ con texturas, tolerando el relleno
+  no nulo de algunos mallados y las texturas RGBA8; sirve para estudiar y reaprovechar salas del castillo.
+- r106: sobre el paño del cuadro-puerta, el medallón de la Virgen de la sala de los pinchos (r212_01_040).
+- r117: pared blanca con dibujos y cenefas (r20c), techo de casetones (r212), alfombra roja, pilastras talladas,
+  telas rojas; vidrieras del usuario (refs/, fuera del repo) en pedestales con su lámpara del puzle y la Dama en el
+  arco del fondo de la sala oeste (pared que se abrirá al patio).
