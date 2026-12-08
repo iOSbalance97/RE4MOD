@@ -7,19 +7,22 @@ import sys, os, json
 import numpy as np
 sys.path.insert(0, '/home/claude/re1gc/work')
 from piezas import Piezas
-from PIL import Image
+from PIL import Image, ImageFilter
 U = '/home/claude/uc/m'; C = '/home/claude/re1gc/castillo'; REF = '/home/claude/re1gc/refs/vidrieras_usuario.jpg'
 P = Piezas(sys.argv[1]); OUT = sys.argv[1]
 LUZ = []; CAJAS = []
-def tex_c(nombre, src, osc, giro=0, recorte=None):
+def tex_c(nombre, src, osc, giro=0, recorte=None, espejo_v=False):
     im = Image.open(f'{C}/{src}.png').convert('RGB')
     if giro: im = im.rotate(giro)
     if recorte: im = im.crop(recorte)
+    im = im.resize((im.size[0] * 2, im.size[1] * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 120, 2))          # nitidez
+    if espejo_v:          # repetir en vertical sin cortes: la talla y su reflejo seguidos
+        im2 = Image.new('RGB', (im.size[0], im.size[1] * 2)); im2.paste(im, (0, 0)); im2.paste(im.transpose(Image.FLIP_TOP_BOTTOM), (0, im.size[1])); im = im2
     im.save(f'{OUT}/_{nombre}.png'); return P.mat(nombre, f'{OUT}/_{nombre}.png', osc)
 _al = Image.open(f'{C}/r20c_01_002.png').convert('RGB')          # cuarto de alfombra: cenefa arriba e izquierda
 _t = _al.crop((0, 100, 128, 256)); _tira = Image.new('RGB', (256, 156)); _tira.paste(_t, (0, 0)); _tira.paste(_t.transpose(Image.FLIP_LEFT_RIGHT), (128, 0))
 _tira.save(f'{OUT}/_g_alfombra.png'); alfombra = P.mat('g_alfombra', f'{OUT}/_g_alfombra.png', 0.8)          # ancho = alfombra; 0.67 m por repetición
-pilastra = tex_c('g_pilastra', 'r20c_01_003', 0.8)
+pilastra = tex_c('g_pilastra', 'r20c_01_003', 0.8, espejo_v=True)
 tela = tex_c('g_tela_roja', 'r20c_01_020', 0.9)
 marmol = tex_c('g_marmol_verde', 'r20c_01_047', 0.8)
 dorado = tex_c('g_cenefa', 'r20c_01_053', 0.8)
@@ -56,22 +59,28 @@ def cortina(c, n, ancho, alto, d=0.06, pliegues=7, y0=0.0):
 def telon(c, n, ancho, alto, d, y0=0.25):
     """telón semiabierto: dos paños recogidos a los lados (más estrechos abajo, atados) y bambalina arriba"""
     for s_ in (-1, 1):
-        N_ = 12
+        N_ = 24
         for i in range(N_):
             f0, f1 = i / N_, (i + 1) / N_
             def pt(f, y):
                 t = (y - y0) / alto          # 0 abajo .. 1 arriba
-                ab = 0.30 + 0.10 * t          # el paño se abre más arriba
-                u = s_ * (ancho / 2 - ab * ancho / 2 * (1 - f) - (0.06 if t < 0.45 else 0.0) * (1 - f))
-                dd = d + 0.05 * np.sin(np.pi * 6 * f)
+                cin = np.exp(-((t - 0.44) / 0.09) ** 2)          # recogido en el alzapaño
+                ab = (0.34 + 0.12 * t) * (1 - 0.45 * cin) + 0.06 * (1 - t) ** 2          # se abre arriba y hace vuelo abajo
+                u = s_ * (ancho / 2 - ab * ancho / 2 * (1 - f))
+                dd = d + (0.06 + 0.03 * (1 - t)) * np.sin(np.pi * 9 * f + 1.3 * s_) * (1 - 0.6 * cin) + 0.02 * np.sin(np.pi * 23 * f)
                 return en(c, n, u, y, dd)
-            ys_ = np.linspace(y0, y0 + alto, 7)
-            for j in range(6):
-                P.quad(tela, [pt(f0, ys_[j]), pt(f1, ys_[j]), pt(f1, ys_[j + 1]), pt(f0, ys_[j + 1])], [[f0, j / 6], [f1, j / 6], [f1, (j + 1) / 6], [f0, (j + 1) / 6]], dos=True)
-        caja(laton, c, n, s_ * ancho * 0.36 - 0.03, s_ * ancho * 0.36 + 0.03, y0 + alto * 0.42, y0 + alto * 0.47, d - 0.03, d + 0.05, 0.1)          # alzapaño
+            ys_ = np.linspace(y0, y0 + alto, 11)
+            for j in range(10):
+                P.quad(tela, [pt(f0, ys_[j]), pt(f1, ys_[j]), pt(f1, ys_[j + 1]), pt(f0, ys_[j + 1])], [[f0 * 1.5, j / 10], [f1 * 1.5, j / 10], [f1 * 1.5, (j + 1) / 10], [f0 * 1.5, (j + 1) / 10]], dos=True)
+        ut = s_ * ancho * 0.39          # alzapaño: cordón dorado con borla
+        caja(dorado, c, n, ut - 0.08, ut + 0.08, y0 + alto * 0.43, y0 + alto * 0.46, d - 0.05, d + 0.1, 0.1)
+        P.torneado(en(c, n, ut, y0 + alto * 0.43 - 0.22, d + 0.08), 0.2, [(0, 0.05), (0.5, 0.035), (0.85, 0.02), (1, 0.03)], dorado, lados=8)
     for i in range(16):          # bambalina con ondas
         u0, u1 = -ancho / 2 + ancho * i / 16, -ancho / 2 + ancho * (i + 1) / 16; yb = y0 + alto - 0.45 - 0.08 * np.sin(np.pi * i / 2) ** 2
         P.quad(tela, [en(c, n, u1, yb, d + 0.02), en(c, n, u0, yb, d + 0.02), en(c, n, u0, y0 + alto, d + 0.02), en(c, n, u1, y0 + alto, d + 0.02)], [[(i + 1) / 16, 0], [i / 16, 0], [i / 16, 0.3], [(i + 1) / 16, 0.3]], dos=True)
+    for i in range(16):          # fleco dorado bajo la bambalina
+        u0, u1 = -ancho / 2 + ancho * i / 16, -ancho / 2 + ancho * (i + 1) / 16; yb = y0 + alto - 0.45 - 0.08 * np.sin(np.pi * i / 2) ** 2
+        P.quad(dorado, [en(c, n, u1, yb - 0.07, d + 0.025), en(c, n, u0, yb - 0.07, d + 0.025), en(c, n, u0, yb, d + 0.025), en(c, n, u1, yb, d + 0.025)], [[(i + 1) / 16, 0], [i / 16, 0], [i / 16, 0.1], [(i + 1) / 16, 0.1]], dos=True)
     caja(laton, c, n, -ancho / 2 - 0.05, ancho / 2 + 0.05, y0 + alto - 0.02, y0 + alto + 0.03, d - 0.02, d + 0.05, 0.2)
     for s_ in (-1, 1): caja(laton, c, n, s_ * ancho / 2 - 0.02, s_ * ancho / 2 + 0.02, y0 + alto - 0.02, y0 + alto + 0.03, 0.0, d, 0.1)
 def lampara_puzle(c, n, d, y=3.45):
@@ -94,10 +103,11 @@ def pedestal(k, c, n):
     for s in (-1, 1): caja(laton, (pc[0], pc[2]), n, s * 0.18 - 0.03, s * 0.18 + 0.03, y0 - 0.02, y0 + 0.12, 0.03, 0.08, 0.1)          # garras
     lampara_puzle((pc[0], pc[2]), n, 0.35)
     LUZ.append(list(en((pc[0], pc[2]), n, 0, 2.2, 0.8)))
-    CAJAS.append((pc[0] - 0.3, pc[0] + 0.3, pc[2] - 0.3, pc[2] + 0.3, 0.0, 2.3))
+    a_ = np.array(en(c, n, -0.8, 0, 0.0)); b_ = np.array(en(c, n, 0.8, 0, 0.85))          # telón + pedestal: no se atraviesan
+    CAJAS.append((min(a_[0], b_[0]), max(a_[0], b_[0]), min(a_[2], b_[2]), max(a_[2], b_[2]), 0.0, 3.8))
 def pilastra_f(c, n, y0, y1, w=0.14, d=0.06):
     """pilastra con la talla entera a lo ancho, repetida cada 4w de alto; costados con la cenefa"""
-    rect(pilastra, c, n, -w, w, y0, y1, d, uv=(1, (y1 - y0) / (4 * w)))
+    rect(pilastra, c, n, -w, w, y0, y1, d, uv=(1, (y1 - y0) / (8 * w)))          # textura doble (talla + reflejo)
     for s_ in (-1, 1):
         a, b = en(c, n, s_ * w, y0, 0), en(c, n, s_ * w, y0, d); a2, b2 = en(c, n, s_ * w, y1, 0), en(c, n, s_ * w, y1, d)
         P.quad(dorado, [a, b, b2, a2], [[0, 0], [0.1, 0], [0.1, (y1 - y0) / 1.0], [0, (y1 - y0) / 1.0]], dos=True)
@@ -125,6 +135,7 @@ for k in range(14):
     a0, a1 = np.pi * k / 14, np.pi * (k + 1) / 14; r = R_ - 0.14
     P.tri(dorado, [en(AC, AN, 0, YA, 0.01), en(AC, AN, r * np.cos(a0), YA + r * np.sin(a0), 0.01), en(AC, AN, r * np.cos(a1), YA + r * np.sin(a1), 0.01)], [[0.5, 0], [0, 1], [1, 1]], dos=False)
 for s in (-1, 1): cortina(en(AC, AN, s * 1.45, 0, 0)[0::2], AN, 0.8, 4.4, pliegues=4, y0=0.2)
+CAJAS.append((-9.89, -9.5, -0.3 - 1.9, -0.3 + 1.9, 0.0, 4.6))          # arco, Dama y telas laterales
 lampara_puzle(AC, AN, 0.7, y=4.6); LUZ.append(list(en(AC, AN, 0, 2.6, 1.0)))
 # ---- alfombra roja por el centro del recorrido
 def alfombra_tramo(x0, z0, x1, z1):

@@ -34,13 +34,4 @@ for _k in range(_n):
     _p = [(0.0, _cy, _z), (_rx * _np.cos(_a0), _cy + _ry * _np.sin(_a0), _z), (_rx * _np.cos(_a1), _cy + _ry * _np.sin(_a1), _z)]
     _uv = [[0.5, 0.5], [0.5 + 0.5 * _np.cos(_a0), 0.5 + 0.5 * _np.sin(_a0)], [0.5 + 0.5 * _np.cos(_a1), 0.5 + 0.5 * _np.sin(_a1)]]
     P.tri(vm, _p, _uv, dos=False)
-# a los lados de la Virgen, un emblema propio tallado en el yeso, sin color (tex/emblema_yeso.py): tríptico
-import subprocess as _sp
-_sp.run(['python3', '/home/claude/re1gc/work/tex/emblema_yeso.py', '/home/claude/re1gc/salas_uc5/r106/yg_wall04__L10.png', '/home/claude/re1gc/modelos/emblema_r106.png'], check=True)
-em = P.mat('emblema_yeso_r106', '/home/claude/re1gc/modelos/emblema_r106.png', 1.0)
-for _sx in (-1.18, 1.18):
-    for _k in range(_n):
-        _a0, _a1 = 2 * _np.pi * _k / _n, 2 * _np.pi * (_k + 1) / _n; _r = 0.33
-        P.tri(em, [(_sx, _cy, _z), (_sx + _r * _np.cos(_a0), _cy + _r * _np.sin(_a0), _z), (_sx + _r * _np.cos(_a1), _cy + _r * _np.sin(_a1), _z)],
-              [[0.5, 0.5], [0.5 + 0.485 * _np.cos(_a0), 0.5 + 0.485 * _np.sin(_a0)], [0.5 + 0.485 * _np.cos(_a1), 0.5 + 0.485 * _np.sin(_a1)]], dos=False)
 P.geo.pop(dummy); P.tex.pop(dummy); P.escribir()

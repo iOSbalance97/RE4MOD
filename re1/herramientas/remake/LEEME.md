@@ -61,3 +61,13 @@ Los parches que llevan contenido del REmake NO se suben a este repositorio públ
   0.67 m), pilastras con la talla entera a lo ancho, techo con la celosía tallada del pasillo de r20c (1 m), puerta
   de doble hoja tallada, rosca del arco con la cenefa dorada siguiendo la curva. Los pedestales van dentro de un
   telón semiabierto (paños recogidos y bambalina), pegados a la pared.
+
+## H62: santuario de piedra y repaso de la galería
+- r1f0 (santuario): pasarelas de losa del castillo con balaustrada de piedra en todos los bordes (pretil,
+  balaustres torneados, albardilla y machones; la colisión pone un pretil invisible que sigue escaleras), entrada
+  en alto con portada de sillares y puerta de doble hoja, escalera de bajada, y escalerillas que bajan a tres
+  altares (estela, cornisa, cara y ara para la máscara). 16 llamas del motor (el máximo) repartidas por el pozo.
+- r117: pilastras con la talla y su reflejo seguidos (sin cortes), texturas a doble tamaño con nitidez,
+  papel a 2.81 m (la cenefa dorada de arriba y abajo cuadra con la altura de la pared), telones con más
+  pliegues, vuelo, alzapaños con borla y fleco, y colisión en telones, pedestales y el arco.
+- r106: fuera los emblemas propios.

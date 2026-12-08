@@ -4,8 +4,10 @@ dibujos y cenefas doradas (r20c), zócalo y listel tallados, suelo de piedra (r2
 import sys
 from PIL import Image
 OUT = sys.argv[1]; C = '/home/claude/re1gc/castillo'
+from PIL import ImageFilter
 def cp(src, dst, giro=0, recorte=None, tam=None):
     im = Image.open(f'{C}/{src}.png').convert('RGB')
+    im = im.resize((im.size[0] * 2, im.size[1] * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 120, 2))          # más nitidez
     if giro: im = im.rotate(giro)
     if recorte: im = im.crop(recorte)
     if tam: im = im.resize(tam, Image.LANCZOS)
